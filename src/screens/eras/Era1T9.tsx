@@ -1,0 +1,185 @@
+import { useState, useEffect } from 'react';
+import { Card } from '../../components/Card';
+import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+
+interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
+
+const PALAVRAS_ALVO = [
+    "celular",
+    "teclado",
+    "bateria",
+    "antena",
+    "torpedo",
+    "chamada",
+    "numero",
+    "contato",
+    "recado",
+    "alarme",
+    "correio",
+    "memoria"
+];
+
+const T9_MAP: Record<string, string[]> = {
+    '2': ['a', 'b', 'c'],
+    '3': ['d', 'e', 'f'],
+    '4': ['g', 'h', 'i'],
+    '5': ['j', 'k', 'l'],
+    '6': ['m', 'n', 'o'],
+    '7': ['p', 'q', 'r', 's'],
+    '8': ['t', 'u', 'v'],
+    '9': ['w', 'x', 'y', 'z'],
+    '0': [' ']
+};
+
+export function Era1T9({ onComplete, onExit }: EraProps) {
+    const [started, setStarted] = useState(false);
+    const [targetFormatado, setTargetFormatado] = useState('');
+    const [textoDigitado, setTextoDigitado] = useState('');
+
+    // Controle da edição atual
+    const [teclaAtual, setTeclaAtual] = useState<string | null>(null);
+    const [indiceLetra, setIndiceLetra] = useState(0);
+
+    // Selecionar frase aleatória
+    const sortearFrase = () => {
+        const randomIndex = Math.floor(Math.random() * PALAVRAS_ALVO.length);
+        setTargetFormatado(PALAVRAS_ALVO[randomIndex]);
+        setTextoDigitado('');
+        setTeclaAtual(null);
+        setIndiceLetra(0);
+    };
+
+    // Roll initial target on mount
+    useEffect(() => {
+        sortearFrase();
+    }, []);
+
+    // Calcula o caractere atual sendo editado
+    const charSendoEditado = teclaAtual ? T9_MAP[teclaAtual][indiceLetra] : '';
+
+    const handleKeyPress = (num: string) => {
+        if (!T9_MAP[num]) return;
+
+        if (teclaAtual === num) {
+            // Cicla pelas opções
+            setIndiceLetra((prev) => (prev + 1) % T9_MAP[num].length);
+        } else {
+            // Nova tecla pressionada: apenas define a nova edição (sem confirmar automático)
+            setTeclaAtual(num);
+            setIndiceLetra(0);
+        }
+    };
+
+    const handleConfirmar = () => {
+        if (teclaAtual) {
+            setTextoDigitado((prev) => prev + charSendoEditado);
+            setTeclaAtual(null);
+            setIndiceLetra(0);
+        }
+    };
+
+    const handleEspaco = () => {
+        // Se tinha algo em edição, confirma e depois coloca espaço? 
+        // Vamos apenas adicionar direto ou se tiver edição primeiro confirmamos?
+        // Mais simples: se clicar espaço, zera edição e põe espaço.
+        setTeclaAtual(null);
+        setTextoDigitado((prev) => prev + ' ');
+    };
+
+    const handleApagar = () => {
+        // Se há caractere sendo editado, apaga ele
+        if (teclaAtual) {
+            setTeclaAtual(null);
+            setIndiceLetra(0);
+        } else {
+            // Senão, apaga a última letra do texto confirmado
+            setTextoDigitado((prev) => prev.slice(0, -1));
+        }
+    };
+
+    const verificarVitoria = () => {
+        return textoDigitado.trim().toLowerCase() === targetFormatado.trim().toLowerCase();
+    };
+
+    if (!started) {
+        return (
+            <EraHistoricalIntro
+                title="Era Pré-Smartphone"
+                years="1995–2005"
+                description={
+                    <>
+                        <p>No início, os celulares eram focados apenas em ligações básicas. Aos poucos, o SMS revolucionou a comunicação, mas digitar exigia paciência usando o <strong>teclado físico T9 (multitap)</strong>.</p>
+                        <ul style={{ listStyleType: 'disc' }}>
+                            <li>Custo por mensagem enviada</li>
+                            <li>Internet móvel (WAP) praticamente inexistente</li>
+                            <li>Telas minúsculas e monocromáticas</li>
+                        </ul>
+                        <p>Marcas como <strong>Nokia</strong> (ex: 3310), <strong>Motorola</strong> (V3) e <strong>Siemens</strong> dominavam as ruas.</p>
+                    </>
+                }
+                images={[
+                    { src: 'https://placehold.co/300x200/1e293b/f8fafc?text=Nokia+3310', caption: 'O indestrutível Nokia 3310' },
+                    { src: 'https://placehold.co/300x200/1e293b/f8fafc?text=Motorola+V3', caption: 'O clássico de flip Motorola V3' }
+                ]}
+                onStart={() => setStarted(true)}
+                onExit={onExit}
+            />
+        );
+    }
+
+    const venceu = verificarVitoria();
+
+    return (
+        <div className="screen center-content">
+            <button style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }} className="btn-outline" onClick={onExit}>Sair</button>
+            <Card title="Era 0: Teclado T9">
+                <p>Mostre que você domina a arte ancestral do multitap!</p>
+
+                <div style={{ backgroundColor: 'var(--bg)', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center' }}>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Alvo:</p>
+                    <p style={{ fontSize: '1.2rem', fontWeight: 'bold', letterSpacing: '1px' }}>{targetFormatado}</p>
+                </div>
+
+                <div style={{ fontSize: '1.5rem', minHeight: '3rem', marginBottom: '1rem', letterSpacing: '2px', wordBreak: 'break-all' }}>
+                    {textoDigitado}
+                    <span className="t9-current-char">{charSendoEditado}</span>
+                    <span style={{ color: 'var(--border)' }}>_</span>
+                </div>
+
+                {!venceu && (
+                    <div className="t9-grid">
+                        <button className="btn-outline t9-btn" disabled><span>1</span><span></span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('2')}><span>2</span><span>abc</span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('3')}><span>3</span><span>def</span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('4')}><span>4</span><span>ghi</span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('5')}><span>5</span><span>jkl</span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('6')}><span>6</span><span>mno</span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('7')}><span>7</span><span>pqrs</span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('8')}><span>8</span><span>tuv</span></button>
+                        <button className="btn-outline t9-btn" onClick={() => handleKeyPress('9')}><span>9</span><span>wxyz</span></button>
+                        <button className="btn-outline t9-btn" style={{ gridColumn: '2' }} onClick={() => handleKeyPress('0')}><span>0</span><span>_</span></button>
+                    </div>
+                )}
+
+                {!venceu && (
+                    <div className="t9-controls">
+                        <button className="btn-outline" onClick={handleApagar}>Apagar</button>
+                        <button className="btn-accent" onClick={handleConfirmar}>Confirmar Letra</button>
+                        <button className="btn-outline" onClick={handleEspaco}>Espaço</button>
+                        <button className="btn-outline btn-danger" onClick={sortearFrase}>Nova Frase</button>
+                    </div>
+                )}
+
+                {venceu && (
+                    <div style={{ marginTop: '1rem' }}>
+                        <p style={{ color: 'var(--accent)', fontWeight: 'bold', fontSize: '1.25rem', marginBottom: '1rem' }}>Concluído!</p>
+                        <button onClick={() => onComplete()} className="btn-accent" style={{ padding: '1rem 2rem' }}>Avançar Era</button>
+                    </div>
+                )}
+
+                <p style={{ marginTop: '1rem', fontSize: '0.85rem' }}>Dica: pressione a tecla váras vezes para ciclar. Clique em "Confirmar" antes de passar para a próxima letra do mesmo número.</p>
+            </Card>
+        </div>
+    );
+}

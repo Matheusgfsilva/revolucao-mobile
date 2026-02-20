@@ -1,0 +1,205 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Card } from '../../components/Card';
+import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+
+interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
+
+const GRID_SIZE = 12;
+const WIN_CONDITION = 15;
+
+export function Era2Snake({ onComplete, onExit }: EraProps) {
+    const [started, setStarted] = useState(false);
+
+    const [snake, setSnake] = useState([{ x: 5, y: 5 }]);
+    const [food, setFood] = useState({ x: 8, y: 5 });
+
+    const [dir, setDir] = useState({ x: 1, y: 0 });
+    // Fila de inputs para evitar múltiplas mudanças de direção no mesmo tick
+    const inputQueue = useRef<{ x: number, y: number }[]>([]);
+
+    // Armazena a última direção PROCESSADA no tick, vital para não deixar inverter
+    const lastProcessedDir = useRef({ x: 1, y: 0 });
+
+    const [gameOver, setGameOver] = useState(false);
+    const [victory, setVictory] = useState(false);
+    const [score, setScore] = useState(0); // number of apples
+
+    const reset = () => {
+        setSnake([{ x: 5, y: 5 }]);
+        setFood({ x: 8, y: 5 });
+        setDir({ x: 1, y: 0 });
+        inputQueue.current = [];
+        lastProcessedDir.current = { x: 1, y: 0 };
+        setGameOver(false);
+        setVictory(false);
+        setScore(0);
+    };
+
+    const pushInput = (newDir: { x: number, y: number }) => {
+        // Para evitar espamar a mesma direção
+        const lastInQueue = inputQueue.current.length > 0 ? inputQueue.current[inputQueue.current.length - 1] : lastProcessedDir.current;
+
+        // Impede inverter a direção imediatamente ou colocar a mesma direção dupla na fila
+        if (newDir.x === lastInQueue.x && newDir.y === lastInQueue.y) return;
+        if (newDir.x !== 0 && newDir.x === -lastInQueue.x) return;
+        if (newDir.y !== 0 && newDir.y === -lastInQueue.y) return;
+
+        inputQueue.current.push(newDir);
+    };
+
+    const move = useCallback(() => {
+        if (gameOver || victory || !started) return;
+
+        // Consome 1 input da fila
+        let currentDir = dir;
+        if (inputQueue.current.length > 0) {
+            currentDir = inputQueue.current.shift()!;
+            setDir(currentDir);
+        }
+
+        lastProcessedDir.current = currentDir;
+
+        const head = { ...snake[0] };
+        head.x += currentDir.x;
+        head.y += currentDir.y;
+
+        // Collision: Wall
+        if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+            setGameOver(true);
+            return;
+        }
+        // Collision: Self
+        if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+            setGameOver(true);
+            return;
+        }
+
+        const newSnake = [head, ...snake];
+
+        // Food
+        if (head.x === food.x && head.y === food.y) {
+            const newScore = score + 1;
+            setScore(newScore);
+
+            if (newScore >= WIN_CONDITION) {
+                setVictory(true);
+            } else {
+                // Sorteia nova comida que não esteja em cima da cobra
+                let newFood = { x: 0, y: 0 };
+                while (true) {
+                    newFood = {
+                        x: Math.floor(Math.random() * GRID_SIZE),
+                        y: Math.floor(Math.random() * GRID_SIZE),
+                    };
+                    if (!newSnake.some(s => s.x === newFood.x && s.y === newFood.y)) {
+                        break;
+                    }
+                }
+                setFood(newFood);
+            }
+        } else {
+            newSnake.pop(); // Remove tail if no food eaten
+        }
+        setSnake(newSnake);
+    }, [snake, dir, food, gameOver, victory, started, score]);
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (!started) return;
+            switch (e.key) {
+                case 'ArrowUp': pushInput({ x: 0, y: -1 }); e.preventDefault(); break;
+                case 'ArrowDown': pushInput({ x: 0, y: 1 }); e.preventDefault(); break;
+                case 'ArrowLeft': pushInput({ x: -1, y: 0 }); e.preventDefault(); break;
+                case 'ArrowRight': pushInput({ x: 1, y: 0 }); e.preventDefault(); break;
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+
+        const tickRate = Math.max(80, 200 - (score * 5)); // Acelera um pouquinho conforme joga
+        const interval = setInterval(move, tickRate);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+            clearInterval(interval);
+        };
+    }, [move, started, score]);
+
+    if (!started) {
+        return (
+            <EraHistoricalIntro
+                title="Jogos Simples e Snake"
+                years="2000–2007"
+                description={
+                    <>
+                        <p>Com a melhoria das telas (agora com algumas cores ou pixels mais nítidos), jogar no celular para "passar o tempo" explodiu.</p>
+                        <ul style={{ listStyleType: 'disc' }}>
+                            <li>Jogos embarcados diretamente na memória, como o famosíssimo <strong>Snake</strong> (Jogo da Cobrinha).</li>
+                            <li>Baterias que duravam dias (ou até uma semana inteira).</li>
+                            <li>Aparelhos robustos e resistentes a quedas.</li>
+                            <li>A cultura do recorde pessoal e de passar o celular para o amigo tentar quebrar sua pontuação.</li>
+                        </ul>
+                        <p>A <strong>Nokia</strong> era a gigante intocável, com modelos como o Nokia 1100, um dos mais vendidos da história.</p>
+                    </>
+                }
+                images={[
+                    { src: 'https://placehold.co/300x200/1e293b/f8fafc?text=Jogo+da+Cobrinha', caption: 'Interface clássica do Snake' },
+                    { src: 'https://placehold.co/300x200/1e293b/f8fafc?text=Nokia+1100', caption: 'Nokia 1100, resistente e confiável' }
+                ]}
+                onStart={() => setStarted(true)}
+                onExit={onExit}
+            />
+        );
+    }
+
+    return (
+        <div className="screen center-content">
+            <button style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }} className="btn-outline" onClick={onExit}>Sair</button>
+            <Card title="Era 2: Cobrinha Clássica">
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 1rem', marginBottom: '1rem' }}>
+                    <p style={{ fontWeight: 'bold' }}>Maçãs: <span style={{ color: 'var(--danger)' }}>{score}</span> / {WIN_CONDITION}</p>
+                    <p style={{ color: 'var(--text-muted)' }}>Score: {score * 10}</p>
+                </div>
+
+                <div className="snake-grid">
+                    {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, i) => {
+                        const x = i % GRID_SIZE;
+                        const y = Math.floor(i / GRID_SIZE);
+                        const isHead = snake[0].x === x && snake[0].y === y;
+                        const isBody = snake.some((s, idx) => idx !== 0 && s.x === x && s.y === y);
+                        const isFood = food.x === x && food.y === y && !victory;
+
+                        let cls = 'snake-cell ';
+                        if (isHead) cls += 'snake-head';
+                        else if (isBody) cls += 'snake-body';
+                        else if (isFood) cls += 'snake-food';
+                        return <div key={i} className={cls} />;
+                    })}
+                </div>
+
+                {gameOver && !victory && (
+                    <div style={{ marginTop: '1rem' }}>
+                        <p style={{ color: 'var(--danger)', fontWeight: 'bold', fontSize: '1.25rem', marginBottom: '1rem' }}>Game Over!</p>
+                        <button onClick={reset} className="btn-outline">Tentar Novamente</button>
+                    </div>
+                )}
+
+                {victory && (
+                    <div style={{ marginTop: '1rem' }}>
+                        <p style={{ color: 'var(--accent)', fontWeight: 'bold', fontSize: '1.25rem', marginBottom: '1rem' }}>Você venceu!</p>
+                        <button onClick={() => onComplete()} className="btn-accent" style={{ padding: '0.75rem 2rem' }}>Avançar Era</button>
+                    </div>
+                )}
+
+                {!gameOver && !victory && (
+                    <div className="mobile-dpad">
+                        <button className="dpad-up btn-outline" onClick={() => pushInput({ x: 0, y: -1 })}>▲</button>
+                        <button className="dpad-left btn-outline" onClick={() => pushInput({ x: -1, y: 0 })}>◀</button>
+                        <button className="dpad-right btn-outline" onClick={() => pushInput({ x: 1, y: 0 })}>▶</button>
+                        <button className="dpad-down btn-outline" onClick={() => pushInput({ x: 0, y: 1 })}>▼</button>
+                    </div>
+                )}
+            </Card>
+        </div>
+    );
+}
