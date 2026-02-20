@@ -40,7 +40,7 @@ export function MapScreen({ state, onSelectEra, onReset }: MapScreenProps) {
                                 onClick={() => onSelectEra(era.id)}
                                 className={unlocked ? (era.id === state.maxEraUnlocked ? 'btn-accent' : '') : 'btn-outline'}
                             >
-                                Era {era.id === 1 ? '0' : era.id}: {era.name} {unlocked ? '' : '(Bloqueada)'}
+                                Era {era.id}: {era.name} {unlocked ? '' : '(Bloqueada)'}
                             </button>
                         );
                     })}

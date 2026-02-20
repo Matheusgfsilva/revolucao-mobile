@@ -1,63 +1,300 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
-export function Era7TikTok({ state, onComplete, onExit }: EraProps) {
-    const [trend, setTrend] = useState('danca');
-    const [resultado, setResultado] = useState<{ eng: number, views: string, isViral: boolean } | null>(null);
+interface Arrow {
+    id: number;
+    dir: 'left' | 'down' | 'up' | 'right';
+    y: number; // 0 to 100 (%)
+    hit: boolean;
+    missed: boolean;
+}
 
-    const tentarViralizar = () => {
-        const boost = (state.upgrades.algoritmoBoost || 0) + (state.upgrades.cameraBoost || 0) * 0.1;
-        const baseChance = 0.2; // 20% de chance base
-        const chanceFinal = baseChance + boost;
+const DIRS = ['left', 'down', 'up', 'right'] as const;
+const COLORS = { left: '#a855f7', down: '#3b82f6', up: '#22c55e', right: '#ef4444' };
+const KEYS = { ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up', ArrowRight: 'right' };
 
-        const roll = Math.random();
-        const viralizou = roll < chanceFinal;
+// Configurações do Jogo
+const SPEED = 1.0; // Rapidez da queda
+const SPAWN_RATE = 40; // Frames entre cada seta
+const HIT_ZONE_Y = 85;
+const HIT_TOLERANCE = 10; // % de tolerância para acertar
+const GAME_DURATION = 15; // Segundos
 
-        const multiplier = viralizou ? (Math.random() * 50 + 10) : (Math.random() * 2 + 0.5);
-        const eng = Math.floor(1000 * multiplier);
+export function Era7TikTok({ onComplete, onExit }: EraProps) {
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [gameOver, setGameOver] = useState(false);
+    const [score, setScore] = useState(0);
+    const [combo, setCombo] = useState(0);
+    const [maxCombo, setMaxCombo] = useState(0);
+    const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+    const [feedback, setFeedback] = useState<{ msg: string, color: string } | null>(null);
 
-        let viewsStr = '';
-        if (eng > 1000000) viewsStr = (eng / 1000000).toFixed(1) + 'M';
-        else if (eng > 1000) viewsStr = (eng / 1000).toFixed(1) + 'K';
-        else viewsStr = eng.toString();
+    // Refs para o loop de animação
+    const requestRef = useRef<number>();
+    const stateRef = useRef({
+        arrows: [] as Arrow[],
+        frames: 0,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        isPlaying: false,
+        nextId: 0
+    });
 
-        setResultado({ eng, views: viewsStr, isViral: viralizou });
+    const [renderArrows, setRenderArrows] = useState<Arrow[]>([]);
+
+    const updateFeedback = (msg: string, color: string) => {
+        setFeedback({ msg, color });
+        setTimeout(() => setFeedback(null), 500);
+    };
+
+    const startGame = () => {
+        setIsPlaying(true);
+        setGameOver(false);
+        setScore(0);
+        setCombo(0);
+        setMaxCombo(0);
+        setTimeLeft(GAME_DURATION);
+
+        stateRef.current = {
+            arrows: [],
+            frames: 0,
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            isPlaying: true,
+            nextId: 0
+        };
+
+        if (requestRef.current) cancelAnimationFrame(requestRef.current);
+        requestRef.current = requestAnimationFrame(gameLoop);
+    };
+
+    const gameOverHandler = () => {
+        stateRef.current.isPlaying = false;
+        setIsPlaying(false);
+        setGameOver(true);
+        if (requestRef.current) cancelAnimationFrame(requestRef.current);
+    };
+
+    // Game Timer
+    useEffect(() => {
+        let timer: ReturnType<typeof setInterval>;
+        if (isPlaying && timeLeft > 0) {
+            timer = setInterval(() => {
+                setTimeLeft(prev => prev - 1);
+            }, 1000);
+        } else if (isPlaying && timeLeft === 0) {
+            gameOverHandler();
+        }
+        return () => clearInterval(timer);
+    }, [isPlaying, timeLeft]);
+
+    const gameLoop = useCallback(() => {
+        const s = stateRef.current;
+        if (!s.isPlaying) return;
+
+        s.frames++;
+
+        // Spawn de Setas
+        if (s.frames % SPAWN_RATE === 0) {
+            const dir = DIRS[Math.floor(Math.random() * DIRS.length)];
+            s.arrows.push({
+                id: s.nextId++,
+                dir,
+                y: -10, // Começa fora da tela em cima
+                hit: false,
+                missed: false
+            });
+        }
+
+        // Mover Setas
+        for (let i = 0; i < s.arrows.length; i++) {
+            const arrow = s.arrows[i];
+            if (!arrow.hit) {
+                arrow.y += SPEED;
+
+                // Miss (passou da zona de hit)
+                if (arrow.y > HIT_ZONE_Y + HIT_TOLERANCE && !arrow.missed) {
+                    arrow.missed = true;
+                    s.combo = 0;
+                    setCombo(0);
+                }
+            }
+        }
+
+        // Limpar setas velhas ou acertadas (que já passaram muito da tela)
+        s.arrows = s.arrows.filter(a => a.y < 120 && !a.hit);
+
+        setRenderArrows([...s.arrows]);
+        requestRef.current = requestAnimationFrame(gameLoop);
+    }, []);
+
+    const handleKeyDown = useCallback((e: KeyboardEvent) => {
+        if (!stateRef.current.isPlaying) return;
+
+        const dirPressed = Object.entries(KEYS).find(([key]) => key === e.code)?.[1];
+        if (!dirPressed) return;
+
+        e.preventDefault();
+
+        const s = stateRef.current;
+
+        // Achar a seta mais próxima da zona de acerto (HIT_ZONE_Y) que seja da mesma direção
+        const targetArrow = s.arrows
+            .filter(a => a.dir === dirPressed && !a.hit && !a.missed)
+            .sort((a, b) => Math.abs(a.y - HIT_ZONE_Y) - Math.abs(b.y - HIT_ZONE_Y))[0];
+
+        if (targetArrow) {
+            const distance = Math.abs(targetArrow.y - HIT_ZONE_Y);
+
+            if (distance <= HIT_TOLERANCE) {
+                // HIT!
+                targetArrow.hit = true;
+
+                let points = 10;
+                let msg = "BOM!";
+                let color = "#3b82f6";
+
+                if (distance <= HIT_TOLERANCE / 3) {
+                    points = 50; // Perfeito!
+                    msg = "PERFEITO!";
+                    color = "#fbbf24";
+                }
+
+                s.combo += 1;
+                if (s.combo > s.maxCombo) s.maxCombo = s.combo;
+                s.score += points * Math.max(1, Math.floor(s.combo / 5));
+
+                setScore(s.score);
+                setCombo(s.combo);
+                setMaxCombo(s.maxCombo);
+                updateFeedback(msg, color);
+            } else if (targetArrow.y > HIT_ZONE_Y - HIT_TOLERANCE - 20) {
+                // Apertou muito cedo ou muito tarde, mas estava perto (conta como erro)
+                s.combo = 0;
+                setCombo(0);
+                updateFeedback("ERROU", "#ef4444");
+            }
+        } else {
+            // Apertou sem ter seta (Penalidade opcional)
+            s.combo = 0;
+            setCombo(0);
+        }
+    }, []);
+
+    useEffect(() => {
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [handleKeyDown]);
+
+    // Limpeza na desmontagem
+    useEffect(() => {
+        return () => {
+            if (requestRef.current) cancelAnimationFrame(requestRef.current);
+        };
+    }, []);
+
+    const renderArrowIcon = (dir: string) => {
+        switch (dir) {
+            case 'left': return '⬅️';
+            case 'down': return '⬇️';
+            case 'up': return '⬆️';
+            case 'right': return '➡️';
+            default: return '⬆️';
+        }
+    };
+
+    const concluir = () => {
+        // Boost baseado na pontuação
+        const boost = score > 1000 ? 0.5 : (score > 500 ? 0.2 : 0);
+        onComplete({ dancaScore: score, maxCombo: stateRef.current.maxCombo }, { algoritmoBoost: boost });
     };
 
     return (
-        <div className="screen center-content">
+        <div className="screen center-content" style={{ touchAction: 'none' }}>
             <button style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }} className="btn-outline" onClick={onExit}>Sair</button>
-            <Card title="Era 7: A Caixa de Skinner (Algoritmo Curto)">
-                <p>Produção infinita de vídeos curtos. Escolha a trend para tentar surfar no algoritmo.</p>
-
-                <div style={{ marginBottom: '1.5rem', marginTop: '1rem' }}>
-                    <select value={trend} onChange={e => setTrend(e.target.value)} style={{ padding: '0.5rem', fontSize: '1rem', width: '250px' }}>
-                        <option value="danca">Dancinha do Momento</option>
-                        <option value="react">React Polêmico</option>
-                        <option value="tutorial">Tutorial Rápido</option>
-                    </select>
-                </div>
-
-                {!resultado ? (
-                    <button onClick={tentarViralizar} className="btn-accent" style={{ padding: '1rem 2rem', fontSize: '1.2rem' }}>
-                        Gravar & Postar
-                    </button>
-                ) : (
-                    <div>
-                        <div style={{ marginBottom: '1rem', padding: '1rem', backgroundColor: resultado.isViral ? 'rgba(16, 185, 129, 0.2)' : 'rgba(51, 65, 85, 0.5)', borderRadius: '8px' }}>
-                            <h3 style={{ color: resultado.isViral ? 'var(--accent)' : 'inherit' }}>
-                                {resultado.isViral ? 'VIRALIZOU! 🚀' : 'Flopou... 📉'}
-                            </h3>
-                            <p style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{resultado.views} views</p>
-                        </div>
-                        <button onClick={() => onComplete({ trendFavorita: trend }, { algoritmoBoost: 0.2 })} className="btn-outline">
-                            Avançar
+            <Card title="Era 7: Algoritmo de Dancinha (TikTok)">
+                {!isPlaying && !gameOver ? (
+                    <div style={{ textAlign: 'center' }}>
+                        <p style={{ marginBottom: '1.5rem' }}>O Algoritmo da Era 7 exige precisão e carisma!<br />Aperte as <strong>Setas do Teclado</strong> na hora exata que passarem pela zona alvo.</p>
+                        <button onClick={startGame} className="btn-accent" style={{ padding: '1rem 2rem', fontSize: '1.2rem' }}>
+                            Gravar Dancinha!
                         </button>
                     </div>
-                )}
+                ) : (isPlaying ? (
+                    <div style={{ position: 'relative', height: '400px', width: '320px', margin: '0 auto', backgroundColor: '#0f172a', borderRadius: '8px', overflow: 'hidden', border: '2px solid #334155' }}>
+                        {/* Status Bar */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 20, position: 'relative' }}>
+                            <div>Score: <span style={{ color: 'var(--accent)' }}>{score}</span></div>
+                            <div>Tempo: <span style={{ color: timeLeft <= 5 ? 'red' : 'white' }}>{timeLeft}s</span></div>
+                            <div>Combo: <span style={{ color: combo > 10 ? '#fbbf24' : 'white' }}>x{combo}</span></div>
+                        </div>
+
+                        {/* Feedback Text */}
+                        {feedback && (
+                            <div style={{ position: 'absolute', top: '40%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: '2rem', fontWeight: 'bold', color: feedback.color, textShadow: '2px 2px 4px black', zIndex: 30, animation: 'pulse 0.2s' }}>
+                                {feedback.msg}
+                            </div>
+                        )}
+
+                        {/* Hit Zones (Targets) */}
+                        <div style={{ position: 'absolute', top: `${HIT_ZONE_Y}%`, left: 0, width: '100%', display: 'flex', justifyContent: 'space-around', padding: '0 10px', zIndex: 10 }}>
+                            {DIRS.map(dir => (
+                                <div key={`target-${dir}`} style={{ width: '50px', height: '50px', borderRadius: '8px', border: `4px solid ${COLORS[dir]}`, opacity: 0.5, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.3)' }}>
+                                    <span style={{ fontSize: '24px', opacity: 0.5 }}>{renderArrowIcon(dir)}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Falling Arrows */}
+                        {renderArrows.map(arrow => {
+                            const colIndex = DIRS.indexOf(arrow.dir);
+                            // Calculando X baseado no número de colunas garantindo alinhamento com as Target Zones
+
+                            // Simplificação par design responsivo das colunas dentro do contentor de 320px
+                            const colWidth = (320 - 20) / 4;
+                            const xOffset = 10 + (colIndex * colWidth) + (colWidth / 2) - 25;
+
+                            return (
+                                <div key={arrow.id} style={{
+                                    position: 'absolute',
+                                    top: `${arrow.y}%`,
+                                    left: `${xOffset}px`,
+                                    width: '50px',
+                                    height: '50px',
+                                    backgroundColor: COLORS[arrow.dir],
+                                    borderRadius: '8px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    boxShadow: '0 4px 6px rgba(0,0,0,0.3)',
+                                    opacity: arrow.missed ? 0.3 : 1
+                                }}>
+                                    <span style={{ fontSize: '24px', filter: 'drop-shadow(1px 1px 1px rgba(0,0,0,0.5))' }}>
+                                        {renderArrowIcon(arrow.dir)}
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                ) : (
+                    <div style={{ textAlign: 'center', padding: '1rem 0' }}>
+                        <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: score > 1000 ? 'var(--accent)' : 'white' }}>
+                            {score > 1000 ? "VIRALIZOU! 🚀" : "FLOPOU... 📉"}
+                        </h2>
+                        <div style={{ backgroundColor: 'rgba(51, 65, 85, 0.5)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>
+                            <p style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>Score Final: <strong>{score}</strong></p>
+                            <p>Combo Máximo: <strong>x{maxCombo}</strong></p>
+                        </div>
+                        <button onClick={concluir} className="btn-accent" style={{ fontSize: '1.2rem', padding: '1rem 2rem' }}>
+                            Postar & Continuar
+                        </button>
+                    </div>
+                ))}
             </Card>
         </div>
     );
