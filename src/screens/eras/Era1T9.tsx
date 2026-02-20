@@ -133,7 +133,7 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
     return (
         <div className="screen center-content">
             <button style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }} className="btn-outline" onClick={onExit}>Sair</button>
-            <Card title="Era 1: Teclado T9">
+            <Card title="Era 1: T9 & SMS">
                 <p>Mostre que você domina a arte ancestral do multitap!</p>
 
                 <div style={{ backgroundColor: 'var(--bg)', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center' }}>

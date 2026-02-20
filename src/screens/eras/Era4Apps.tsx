@@ -5,7 +5,7 @@ import { GameState } from '../../state/gameState';
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
 const GRAVITY = 0.2;
-const JUMP_FORCE = -8;
+const JUMP_FORCE = -4.5;
 const PIPE_SPEED = 3;
 const PIPE_WIDTH = 50;
 const PIPE_GAP = 150;
@@ -128,7 +128,7 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
         }
 
         // Pipe Generation
-        if (state.frames % SPAWN_RATE === 0 || (state.pipes.length === 0 && state.frames === 1)) {
+        if (state.frames % SPAWN_RATE === 0 && state.frames > 0) {
             const minPipeHeight = 50;
             const maxPipeHeight = GAME_HEIGHT - PIPE_GAP - minPipeHeight;
             const topHeight = Math.floor(Math.random() * (maxPipeHeight - minPipeHeight + 1)) + minPipeHeight;
@@ -149,11 +149,12 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
         state.pipes = state.pipes.filter(pipe => pipe.x + PIPE_WIDTH > 0);
 
         // Check Collisions and Score
+        const hitboxPadding = 4;
         const birdRect = {
-            left: 50,
-            right: 50 + BIRD_SIZE,
-            top: state.birdPos,
-            bottom: state.birdPos + BIRD_SIZE
+            left: 50 + hitboxPadding,
+            right: 50 + BIRD_SIZE - hitboxPadding,
+            top: state.birdPos + hitboxPadding,
+            bottom: state.birdPos + BIRD_SIZE - hitboxPadding
         };
 
         for (let pipe of state.pipes) {
