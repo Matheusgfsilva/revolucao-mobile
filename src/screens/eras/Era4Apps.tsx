@@ -4,7 +4,7 @@ import { GameState } from '../../state/gameState';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
-const GRAVITY = 0.4;
+const GRAVITY = 0.2;
 const JUMP_FORCE = -8;
 const PIPE_SPEED = 3;
 const PIPE_WIDTH = 50;
