@@ -181,7 +181,7 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
             ))}
 
             <button style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }} className="btn-outline" onClick={onExit}>Sair</button>
-            <Card title="Era 4: A Chegada do Feed (Orkut/Facebook)">
+            <Card title="Era 5: A Chegada do Feed (Orkut/Facebook)">
                 {!resultado ? (
                     <>
                         <p style={{ textAlign: 'center', marginBottom: '0.5rem' }}>Domine o Algoritmo! Chegue a <strong>1000</strong> de alcance.</p>

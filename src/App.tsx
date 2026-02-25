@@ -88,8 +88,8 @@ export default function App() {
             {state.era === 1 && <Era1T9 state={state} onComplete={(dec, up) => handleCompleteEra(1, dec, up)} onExit={handleExitEra} />}
             {state.era === 2 && <Era2Snake state={state} onComplete={(dec, up) => handleCompleteEra(2, dec, up)} onExit={handleExitEra} />}
             {state.era === 3 && <Era3Network state={state} onComplete={(dec, up) => handleCompleteEra(3, dec, up)} onExit={handleExitEra} />}
-            {state.era === 5 && <Era4Apps state={state} onComplete={(dec, up) => handleCompleteEra(5, dec, up)} onExit={handleExitEra} />}
-            {state.era === 4 && <Era5Social state={state} onComplete={(dec, up) => handleCompleteEra(4, dec, up)} onExit={handleExitEra} />}
+            {state.era === 4 && <Era4Apps state={state} onComplete={(dec, up) => handleCompleteEra(4, dec, up)} onExit={handleExitEra} />}
+            {state.era === 5 && <Era5Social state={state} onComplete={(dec, up) => handleCompleteEra(5, dec, up)} onExit={handleExitEra} />}
             {state.era === 6 && <Era6Filters state={state} onComplete={(dec, up) => handleCompleteEra(6, dec, up)} onExit={handleExitEra} />}
             {state.era === 7 && <Era7TikTok state={state} onComplete={(dec, up) => handleCompleteEra(7, dec, up)} onExit={handleExitEra} />}
             {state.era === 8 && <EraFinalIA state={state} onComplete={(dec, up) => handleCompleteEra(8, dec, up)} onExit={handleExitEra} />}
