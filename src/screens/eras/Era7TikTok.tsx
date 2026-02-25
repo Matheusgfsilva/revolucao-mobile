@@ -13,7 +13,7 @@ interface Arrow {
 }
 
 const DIRS = ['left', 'down', 'up', 'right'] as const;
-const COLORS = { left: '#a855f7', down: '#3b82f6', up: '#22c55e', right: '#ef4444' };
+const COLORS = { left: '#a855f6', down: '#3b82f6', up: '#22c55e', right: '#ef4444' };
 const KEYS = { ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up', ArrowRight: 'right' };
 
 // Configurações do Jogo
