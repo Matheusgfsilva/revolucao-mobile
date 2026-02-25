@@ -15,6 +15,7 @@ import { Era5Social } from './screens/eras/Era5Social';
 import { Era6Filters } from './screens/eras/Era6Filters';
 import { Era7TikTok } from './screens/eras/Era7TikTok';
 import { EraFinalIA } from './screens/eras/EraFinalIA';
+import { AnimatedBackground } from './components/AnimatedBackground';
 
 export default function App() {
     const [state, dispatch] = useReducer(gameReducer, INITIAL_STATE);
@@ -79,6 +80,7 @@ export default function App() {
     // Se o era for -1, pode indicar que terminou, mas vamos usar MaxEraUnlocked ou o MapScreen.
     return (
         <>
+            <AnimatedBackground />
             <EraYearsBadge state={state} />
 
             {state.era === 0 && <MapScreen state={state} onSelectEra={handleSelectEra} onReset={handleReset} />}

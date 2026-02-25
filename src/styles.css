@@ -169,12 +169,16 @@ button.btn-danger {
 }
 
 .card {
-    background-color: var(--bg-card);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
+    background: var(--glass-bg, rgba(15, 23, 42, 0.65));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+    border-radius: 24px;
+    padding: 2.5rem;
+    box-shadow: var(--glass-shadow, 0 25px 50px -12px rgba(0, 0, 0, 0.5));
     margin-bottom: 1rem;
+    position: relative;
+    z-index: 10;
 }
 
 .progress-container {
@@ -530,6 +534,161 @@ button.btn-danger {
     transition: all 0.3s ease;
     cursor: pointer;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.global-bg-gradient {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-gradient-map, linear-gradient(135deg, #0a0f1d, #141136, #2d1326, #12182b));
+    background-size: 300% 300%;
+    animation: gradientBG 20s ease infinite;
+    z-index: -2;
+}
+
+/* Map Screen Custom */
+.map-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    width: 100%;
+    padding: 2rem 1rem;
+}
+
+.map-bg-elements {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.map-bg-icon {
+    position: absolute;
+    opacity: 0.05;
+    color: white;
+    filter: blur(1px);
+    animation: mapFloat var(--float-duration, 10s) ease-in-out infinite alternate;
+}
+
+@keyframes mapFloat {
+    0% {
+        transform: translateY(0px) rotate(0deg) scale(1.5);
+    }
+
+    100% {
+        transform: translateY(-30px) rotate(15deg) scale(1.5);
+    }
+}
+
+.map-card-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 700px;
+    margin: auto;
+    animation: fadeInSlideUp 0.6s ease-out;
+}
+
+@keyframes fadeInSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.map-btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.map-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+}
+
+.map-btn-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.map-btn.active-era {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+    animation: mapPulseGlow 3s infinite alternate;
+}
+
+.map-btn.active-era:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(139, 92, 246, 0.25));
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.3);
+}
+
+.map-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.02);
+    box-shadow: none;
+}
+
+.map-era-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.active-era .map-era-number {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white;
+}
+
+.map-era-status {
+    font-size: 0.85rem;
+    opacity: 0.6;
+}
+
+.active-era .map-era-status {
+    color: #a78bfa;
+    opacity: 1;
+    font-weight: 600;
+}
+
+@keyframes mapPulseGlow {
+    from {
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.1);
+    }
+
+    to {
+        box-shadow: 0 0 25px rgba(59, 130, 246, 0.25);
+    }
 }
 
 .btn-glass:hover {
