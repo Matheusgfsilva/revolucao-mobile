@@ -102,6 +102,29 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
         return textoDigitado.trim().toLowerCase() === targetFormatado.trim().toLowerCase();
     };
 
+    // Keyboard support
+    useEffect(() => {
+        const handleGlobalKeyDown = (e: KeyboardEvent) => {
+            if (!started || venceu) return;
+
+            if (e.key >= '0' && e.key <= '9') {
+                handleKeyPress(e.key);
+            } else if (e.key === 'Backspace') {
+                handleApagar();
+            } else if (e.key === 'Enter') {
+                handleConfirmar();
+            } else if (e.key === ' ') {
+                e.preventDefault(); // Evita scrollar a página com espaço
+                handleEspaco();
+            }
+        };
+
+        window.addEventListener('keydown', handleGlobalKeyDown);
+        return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+    }, [started, teclaAtual, indiceLetra, charSendoEditado, textoDigitado]);
+
+    const venceu = verificarVitoria();
+
     if (!started) {
         return (
             <EraHistoricalIntro
@@ -128,7 +151,7 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
         );
     }
 
-    const venceu = verificarVitoria();
+
 
     return (
         <div className="screen center-content">
