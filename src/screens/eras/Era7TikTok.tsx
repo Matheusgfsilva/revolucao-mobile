@@ -263,19 +263,14 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
                         <div className="flex flex-col items-center">
-                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
-                                <svg className="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
+                            <div className="w-full h-40 bg-slate-800/80 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
+                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3uxZWRWy578tv-lxI-F4Y00KN90QgQQZSVQ&s" alt="Interface do TikTok" className="w-full h-full object-contain opacity-90 transition-opacity hover:opacity-100" />
                             </div>
                             <p className="text-center text-xs text-slate-400 mt-2 px-2">A febre das dancinhas</p>
                         </div>
                         <div className="flex flex-col items-center">
-                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
-                                <svg className="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
-                                </svg>
+                            <div className="w-full h-40 bg-slate-800/80 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
+                                <img src="https://s3.amazonaws.com/bizenglish/wp-content/uploads/2023/04/04161629/TikTok-New-Feed-e1680605223207.jpg" alt="Novo Feed do TikTok" className="w-full h-full object-contain opacity-90 transition-opacity hover:opacity-100" />
                             </div>
                             <p className="text-center text-xs text-slate-400 mt-2 px-2">O feed infinito vertical</p>
                         </div>
