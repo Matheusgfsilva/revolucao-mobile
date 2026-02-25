@@ -24,6 +24,7 @@ const HIT_TOLERANCE = 10; // % de tolerância para acertar
 const GAME_DURATION = 15; // Segundos
 
 export function Era7TikTok({ onComplete, onExit }: EraProps) {
+    const [started, setStarted] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [gameOver, setGameOver] = useState(false);
     const [score, setScore] = useState(0);
@@ -226,18 +227,79 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
         onComplete({ dancaScore: score, maxCombo: stateRef.current.maxCombo }, { algoritmoBoost: boost });
     };
 
+    if (!started) {
+        return (
+            <div className="screen center-content">
+                <button
+                    style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }}
+                    className="btn-outline"
+                    onClick={onExit}
+                >
+                    Sair
+                </button>
+                <div className="card p-6 md:p-8 max-w-[600px] w-full mx-auto my-8 text-left" style={{ touchAction: 'none' }}>
+                    <h1 className="text-3xl md:text-4xl font-extrabold text-emerald-400 mb-2">
+                        Era 7: Algoritmo de Dancinha (TikTok)
+                    </h1>
+
+                    <h2 className="text-xl md:text-2xl font-semibold text-slate-300 mb-6">
+                        2016–2024
+                    </h2>
+
+                    <p className="text-slate-300 text-lg mb-6 leading-relaxed">
+                        A revolução dos vídeos curtos em formato vertical dominou o mundo. O foco mudou das conexões com amigos para o entretenimento algorítmico puro, onde qualquer pessoa pode viralizar em questão de segundos.
+                    </p>
+
+                    <ul className="list-disc pl-5 text-left space-y-3 mb-8 text-slate-300 text-lg">
+                        <li><span className="font-semibold text-white">Vídeos curtos</span>, verticais e em loop infinito.</li>
+                        <li><span className="font-semibold text-white">O poderoso algoritmo "For You"</span> que entende seus gostos rapidamente.</li>
+                        <li><span className="font-semibold text-white">Febre dos desafios de dança</span> (trends) e dublagens (lip-sync).</li>
+                        <li><span className="font-semibold text-white">A tela do celular inteira</span> funcionando como a interface principal.</li>
+                    </ul>
+
+                    <p className="text-slate-300 text-lg mb-8 leading-relaxed">
+                        O Algoritmo da Era 7 exige precisão e carisma! Aperte as <strong>Setas do Teclado</strong> na hora exata que passarem pela zona alvo para não flopar.
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+                        <div className="flex flex-col items-center">
+                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
+                                <svg className="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <p className="text-center text-xs text-slate-400 mt-2 px-2">A febre das dancinhas</p>
+                        </div>
+                        <div className="flex flex-col items-center">
+                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
+                                <svg className="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                                </svg>
+                            </div>
+                            <p className="text-center text-xs text-slate-400 mt-2 px-2">O feed infinito vertical</p>
+                        </div>
+                    </div>
+
+                    <button
+                        onClick={() => {
+                            setStarted(true);
+                            startGame();
+                        }}
+                        className="btn-accent w-full py-4 text-xl font-bold rounded-xl transition-transform hover:scale-[1.01] shadow-lg"
+                    >
+                        Gravar Dancinha!
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="screen center-content" style={{ touchAction: 'none' }}>
             <button style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }} className="btn-outline" onClick={onExit}>Sair</button>
             <Card title="Era 7: Algoritmo de Dancinha (TikTok)">
-                {!isPlaying && !gameOver ? (
-                    <div style={{ textAlign: 'center' }}>
-                        <p style={{ marginBottom: '1.5rem' }}>O Algoritmo da Era 7 exige precisão e carisma!<br />Aperte as <strong>Setas do Teclado</strong> na hora exata que passarem pela zona alvo.</p>
-                        <button onClick={startGame} className="btn-accent" style={{ padding: '1rem 2rem', fontSize: '1.2rem' }}>
-                            Gravar Dancinha!
-                        </button>
-                    </div>
-                ) : (isPlaying ? (
+                {isPlaying ? (
                     <div style={{ position: 'relative', height: '400px', width: '320px', margin: '0 auto', backgroundColor: '#0f172a', borderRadius: '8px', overflow: 'hidden', border: '2px solid #334155' }}>
                         {/* Status Bar */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px', backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 20, position: 'relative' }}>
@@ -306,7 +368,7 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
                             Postar & Continuar
                         </button>
                     </div>
-                ))}
+                )}
             </Card>
         </div>
     );
