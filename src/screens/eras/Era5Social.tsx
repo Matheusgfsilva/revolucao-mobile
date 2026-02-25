@@ -14,6 +14,8 @@ interface Particle {
 }
 
 export function Era5Social({ onComplete, onExit }: EraProps) {
+    const [started, setStarted] = useState(false);
+
     // Game State
     const [qualidade, setQualidade] = useState(3);
     const [tipo, setTipo] = useState('foto');
@@ -35,6 +37,7 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
 
     // Hype Meter Animation Loop
     useEffect(() => {
+        if (!started) return;
         const animate = () => {
             setHypePosition(prev => {
                 let next = prev + (directionRef.current * 2); // Velocidade
@@ -54,16 +57,17 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
         return () => {
             if (requestRef.current) cancelAnimationFrame(requestRef.current);
         };
-    }, []);
+    }, [started]);
 
     // Time decay & Energy regeneration
     useEffect(() => {
+        if (!started) return;
         const timer = setInterval(() => {
             setTimeSinceLastPost(prev => prev + 1);
             setEnergia(prev => Math.min(prev + 1, 10)); // Regenera 1 energia por segundo
         }, 1000);
         return () => clearInterval(timer);
-    }, []);
+    }, [started]);
 
     const spawnParticles = (amount: number, types: ('like' | 'heart')[], msg?: string) => {
         const newParticles: Particle[] = [];
@@ -168,6 +172,73 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
     const concluir = () => {
         onComplete({ tipoPostSocial: tipo, engajamentoFinal: totalScore });
     };
+
+    if (!started) {
+        return (
+            <div className="screen center-content">
+                <button
+                    style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }}
+                    className="btn-outline"
+                    onClick={onExit}
+                >
+                    Sair
+                </button>
+                <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-6 md:p-8 shadow-2xl max-w-3xl w-full my-8">
+                    <h1 className="text-3xl md:text-4xl font-extrabold text-emerald-400 mb-2">
+                        Era 5: A Chegada do Feed (Orkut/Facebook)
+                    </h1>
+
+                    <h2 className="text-xl md:text-2xl font-semibold text-slate-300 mb-6">
+                        2004–2012
+                    </h2>
+
+                    <p className="text-slate-300 text-lg mb-6 leading-relaxed">
+                        Com a popularização da internet banda larga e a evolução dos smartphones, as redes sociais se tornaram o verdadeiro centro da vida digital. O conceito de "feed de notícias" mudou para sempre a forma como consumimos informação.
+                    </p>
+
+                    <ul className="list-disc list-inside space-y-3 mb-8 text-slate-300 text-lg">
+                        <li><span className="font-semibold text-white">Fim da ordem cronológica</span> e o surgimento dos algoritmos de curadoria.</li>
+                        <li><span className="font-semibold text-white">A economia da atenção</span> onde o engajamento se tornou a principal moeda.</li>
+                        <li><span className="font-semibold text-white">Explosão de conteúdo viral</span> e a ascensão dos influenciadores digitais.</li>
+                        <li><span className="font-semibold text-white">Transição de plataformas</span> de mesa para o paradigma "mobile first".</li>
+                    </ul>
+
+                    <p className="text-slate-300 text-lg mb-8 leading-relaxed">
+                        O Orkut nos ensinou a interagir online (quem nunca avaliou alguém como confiável e legal?). O Facebook uniu tudo isso em uma linha do tempo poderosa, fazendo das redes a nova praça pública do mundo moderno.
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                        {/* Placeholder Imagem 1 */}
+                        <div className="flex flex-col items-center">
+                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
+                                <svg className="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <p className="text-center text-xs text-slate-400 mt-2 px-2">A nostálgica tela de Perfil e Scraps do Orkut</p>
+                        </div>
+
+                        {/* Placeholder Imagem 2 */}
+                        <div className="flex flex-col items-center">
+                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
+                                <svg className="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <p className="text-center text-xs text-slate-400 mt-2 px-2">O clássico Feed de Notícias e botão Curtir</p>
+                        </div>
+                    </div>
+
+                    <button
+                        onClick={() => setStarted(true)}
+                        className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-emerald-500/20 text-xl tracking-wide"
+                    >
+                        Começar Desafio
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="screen center-content" style={{ position: 'relative', overflow: 'hidden' }}>
