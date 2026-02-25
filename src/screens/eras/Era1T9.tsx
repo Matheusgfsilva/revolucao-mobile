@@ -119,8 +119,8 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
                     </>
                 }
                 images={[
-                    { src: 'https://placehold.co/300x200/1e293b/f8fafc?text=Nokia+3310', caption: 'O indestrutível Nokia 3310' },
-                    { src: 'https://placehold.co/300x200/1e293b/f8fafc?text=Motorola+V3', caption: 'O clássico de flip Motorola V3' }
+                    { src: 'https://s2-techtudo.glbimg.com/8TDfa_-hI-U_tup2kFpX_hr4WWg=/0x0:1000x577/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2017/l/X/HsEu22TvifwZlQ9joyfg/passo-1.jpg', caption: 'O indestrutível Nokia 3310' },
+                    { src: 'https://s2-techtudo.glbimg.com/d7ph_mpjX6U0SkVU0RszdeorMrQ=/1200x/smart/filters:cover():strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2019/V/X/yqoE7TSfy5MlDFKDfZrw/aea7a675b1ae89200b3a8329f36e51d3-970-80.jpg', caption: 'O clássico de flip Motorola V3' }
                 ]}
                 onStart={() => setStarted(true)}
                 onExit={onExit}
