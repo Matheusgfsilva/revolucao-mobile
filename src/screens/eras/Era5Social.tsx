@@ -37,7 +37,17 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
 
     // Hype Meter Animation Loop
     useEffect(() => {
-        const animate = () => {
+        if (!started) return;
+
+        let lastTime = performance.now();
+
+        const animate = (currentTime: number) => {
+            let deltaTime = (currentTime - lastTime) / 1000;
+            if (deltaTime > 0.1) deltaTime = 0.1;
+            lastTime = currentTime;
+
+            const fpsScale = deltaTime * 60; // Base speed was 2 units per frame at roughly 60fps
+
             setHypePosition(prev => {
                 let next = prev + (directionRef.current * 2 * fpsScale); // Velocidade
                 if (next > 100) {
@@ -56,16 +66,18 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
         return () => {
             if (requestRef.current) cancelAnimationFrame(requestRef.current);
         };
-    }, []);
+    }, [started]);
 
     // Time decay & Energy regeneration
     useEffect(() => {
+        if (!started) return;
+
         const timer = setInterval(() => {
             setTimeSinceLastPost(prev => prev + 1);
             setEnergia(prev => Math.min(prev + 1, 10)); // Regenera 1 energia por segundo
         }, 1000);
         return () => clearInterval(timer);
-    }, []);
+    }, [started]);
 
     const spawnParticles = (amount: number, types: ('like' | 'heart')[], msg?: string) => {
         const newParticles: Particle[] = [];
