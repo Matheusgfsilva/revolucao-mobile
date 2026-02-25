@@ -48,6 +48,15 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
         inputQueue.current.push(newDir);
     };
 
+    // Mutable refs to track time and allow moving away from setInterval
+    const loopState = useRef({
+        lastTime: 0,
+        timeElapsed: 0,
+        tickRate: 200
+    });
+
+    const requestRef = useRef<number>();
+
     const move = useCallback(() => {
         if (gameOver || victory || !started) return;
 
@@ -104,6 +113,36 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
         setSnake(newSnake);
     }, [snake, dir, food, gameOver, victory, started, score]);
 
+    const gameLoop = useCallback((currentTime: number) => {
+        if (!loopState.current.lastTime) loopState.current.lastTime = currentTime;
+
+        let deltaTime = currentTime - loopState.current.lastTime;
+        loopState.current.lastTime = currentTime;
+
+        loopState.current.timeElapsed += deltaTime;
+
+        if (loopState.current.timeElapsed >= loopState.current.tickRate) {
+            loopState.current.timeElapsed -= loopState.current.tickRate;
+            move();
+        }
+
+        requestRef.current = requestAnimationFrame(gameLoop);
+    }, [move]);
+
+    useEffect(() => {
+        if (started && !gameOver && !victory) {
+            loopState.current.lastTime = performance.now();
+            requestRef.current = requestAnimationFrame(gameLoop);
+        }
+        return () => {
+            if (requestRef.current) cancelAnimationFrame(requestRef.current);
+        }
+    }, [started, gameOver, victory, gameLoop]);
+
+    useEffect(() => {
+        loopState.current.tickRate = Math.max(80, 200 - (score * 5));
+    }, [score]);
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (!started) return;
@@ -116,14 +155,10 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
         };
         window.addEventListener('keydown', handleKeyDown);
 
-        const tickRate = Math.max(80, 200 - (score * 5)); // Acelera um pouquinho conforme joga
-        const interval = setInterval(move, tickRate);
-
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
-            clearInterval(interval);
         };
-    }, [move, started, score]);
+    }, [started]);
 
     if (!started) {
         return (

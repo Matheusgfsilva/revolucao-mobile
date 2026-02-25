@@ -41,7 +41,9 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
         combo: 0,
         maxCombo: 0,
         isPlaying: false,
-        nextId: 0
+        nextId: 0,
+        timeElapsed: 0,
+        lastTime: 0
     });
 
     const [renderArrows, setRenderArrows] = useState<Arrow[]>([]);
@@ -66,7 +68,9 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
             combo: 0,
             maxCombo: 0,
             isPlaying: true,
-            nextId: 0
+            nextId: 0,
+            timeElapsed: 0,
+            lastTime: performance.now()
         };
 
         if (requestRef.current) cancelAnimationFrame(requestRef.current);
@@ -93,14 +97,22 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
         return () => clearInterval(timer);
     }, [isPlaying, timeLeft]);
 
-    const gameLoop = useCallback(() => {
+    const gameLoop = useCallback((currentTime: number) => {
         const s = stateRef.current;
         if (!s.isPlaying) return;
 
-        s.frames++;
+        let deltaTime = (currentTime - s.lastTime) / 1000;
+        if (deltaTime > 0.1) deltaTime = 0.1;
+        s.lastTime = currentTime;
+
+        const fpsScale = deltaTime * 60;
+        s.timeElapsed += deltaTime;
+
 
         // Spawn de Setas
-        if (s.frames % SPAWN_RATE === 0) {
+        if (s.timeElapsed >= (SPAWN_RATE / 60)) {
+            s.timeElapsed -= (SPAWN_RATE / 60);
+
             const dir = DIRS[Math.floor(Math.random() * DIRS.length)];
             s.arrows.push({
                 id: s.nextId++,
@@ -115,7 +127,7 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
         for (let i = 0; i < s.arrows.length; i++) {
             const arrow = s.arrows[i];
             if (!arrow.hit) {
-                arrow.y += SPEED;
+                arrow.y += SPEED * fpsScale;
 
                 // Miss (passou da zona de hit)
                 if (arrow.y > HIT_ZONE_Y + HIT_TOLERANCE && !arrow.missed) {

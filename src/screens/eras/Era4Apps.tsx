@@ -42,7 +42,8 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
         score: 0,
         isPlaying: false,
         isGameOver: false,
-        frames: 0
+        timeElapsed: 0,
+        lastTime: 0
     });
 
     const updateRender = () => {
@@ -64,7 +65,8 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
             score: 0,
             isPlaying: true,
             isGameOver: false,
-            frames: 0
+            timeElapsed: 0,
+            lastTime: performance.now()
         };
 
         if (requestRef.current) cancelAnimationFrame(requestRef.current);
@@ -109,15 +111,23 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
         if (requestRef.current) cancelAnimationFrame(requestRef.current);
     };
 
-    const gameLoop = useCallback(() => {
+    const gameLoop = useCallback((currentTime: number) => {
         const state = stateRef.current;
         if (!state.isPlaying) return;
 
-        state.frames++;
+        // Calculate delta time in seconds, capped to avoid huge jumps if tab is inactive
+        let deltaTime = (currentTime - state.lastTime) / 1000;
+        if (deltaTime > 0.1) deltaTime = 0.1;
+        state.lastTime = currentTime;
+
+        // Physics scale based on a target 60FPS (where delta time is ~0.016)
+        const fpsScale = deltaTime * 60;
+
+        state.timeElapsed += deltaTime;
 
         // Physics
-        state.birdVelocity += GRAVITY;
-        state.birdPos += state.birdVelocity;
+        state.birdVelocity += GRAVITY * fpsScale;
+        state.birdPos += state.birdVelocity * fpsScale;
 
         // Boundaries
         if (state.birdPos < 0) {
@@ -130,8 +140,10 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
             return;
         }
 
-        // Pipe Generation
-        if (state.frames % SPAWN_RATE === 0 && state.frames > 0) {
+        // Pipe Generation (spawn rate adjusted for time elapsed, ~1.66s for 100 frames at 60fps)
+        if (state.timeElapsed >= (SPAWN_RATE / 60)) {
+            state.timeElapsed -= (SPAWN_RATE / 60);
+
             const minPipeHeight = 50;
             const maxPipeHeight = GAME_HEIGHT - PIPE_GAP - minPipeHeight;
             const topHeight = Math.floor(Math.random() * (maxPipeHeight - minPipeHeight + 1)) + minPipeHeight;
@@ -145,7 +157,7 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
 
         // Move Pipes
         state.pipes.forEach(pipe => {
-            pipe.x -= PIPE_SPEED;
+            pipe.x -= PIPE_SPEED * fpsScale;
         });
 
         // Cleanup off-screen pipes
