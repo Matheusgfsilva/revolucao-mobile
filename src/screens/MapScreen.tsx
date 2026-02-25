@@ -1,5 +1,4 @@
 import { GameState } from '../state/gameState';
-import { Card } from '../components/Card';
 import { ProgressBar } from '../components/ProgressBar';
 
 interface MapScreenProps {
@@ -25,33 +24,56 @@ export function MapScreen({ state, onSelectEra, onReset }: MapScreenProps) {
     const overallProgress = ((state.maxEraUnlocked - 1) / TOTAL_ERAS) * 100;
 
     return (
-        <div className="screen">
-            <Card title="Evolução Mobile">
-                <p>Progresso Global</p>
-                <ProgressBar progress={overallProgress} />
+        <div className="map-container">
+            <div className="map-card-wrapper">
+                <div className="card">
+                    <h1 className="home-title" style={{ fontSize: '2.4rem', marginBottom: '0.5rem', textAlign: 'center' }}>Evolução Mobile</h1>
+                    <p style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#cbd5e1', fontWeight: 500 }}>Progresso da Simulação</p>
 
-                <div className="grid-buttons" style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column' }}>
-                    {eras.map((era) => {
-                        const unlocked = state.maxEraUnlocked >= era.id;
-                        return (
-                            <button
-                                key={era.id}
-                                disabled={!unlocked}
-                                onClick={() => onSelectEra(era.id)}
-                                className={unlocked ? (era.id === state.maxEraUnlocked ? 'btn-accent' : '') : 'btn-outline'}
-                            >
-                                Era {era.id}: {era.name} {unlocked ? '' : '(Bloqueada)'}
-                            </button>
-                        );
-                    })}
-                </div>
+                    <div style={{ padding: '0 0.5rem' }}>
+                        <ProgressBar progress={overallProgress} />
+                    </div>
 
-                <div style={{ marginTop: '2rem', textAlign: 'center' }}>
-                    <button onClick={onReset} className="btn-danger btn-outline">
-                        Resetar Progresso
-                    </button>
+                    <div style={{ marginTop: '2.5rem', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                        {eras.map((era) => {
+                            const unlocked = state.maxEraUnlocked >= era.id;
+                            const isCurrent = era.id === state.maxEraUnlocked;
+
+                            return (
+                                <button
+                                    key={era.id}
+                                    disabled={!unlocked}
+                                    onClick={() => onSelectEra(era.id)}
+                                    className={`map-btn ${isCurrent ? 'active-era' : ''}`}
+                                >
+                                    <div className="map-btn-content">
+                                        <div className="map-era-number">{era.id}</div>
+                                        <span>{era.name}</span>
+                                    </div>
+                                    <span className="map-era-status">
+                                        {!unlocked ? 'Bloqueada 🔒' : (isCurrent ? 'Em Andamento 🔥' : 'Concluída ✅')}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div style={{ marginTop: '3rem', textAlign: 'center' }}>
+                        <button
+                            onClick={onReset}
+                            className="btn-glass"
+                            style={{
+                                borderColor: 'rgba(239, 68, 68, 0.3)',
+                                color: '#fca5a5',
+                                padding: '0.6rem 1.2rem',
+                                fontSize: '0.9rem'
+                            }}
+                        >
+                            Resetar Jornada
+                        </button>
+                    </div>
                 </div>
-            </Card>
+            </div>
         </div>
     );
 }
