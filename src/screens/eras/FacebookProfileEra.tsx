@@ -213,6 +213,24 @@ export function FacebookProfileEra({ onComplete, onExit }: EraProps) {
                         <div style={{ fontSize: '10px', color: '#777', textAlign: 'right' }}>{bio.length}/150</div>
                     </div>
 
+                    {/* Image Grid following Era 4 pattern */}
+                    <div className="historical-images-grid" style={{ marginTop: '10px', marginBottom: '10px' }}>
+                        <div className="historical-image-card">
+                            <img
+                                src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Orkut_screenshot.png"
+                                alt="Exemplo Orkut"
+                            />
+                            <p className="image-caption">Exemplo de Perfil Orkut</p>
+                        </div>
+                        <div className="historical-image-card">
+                            <img
+                                src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Facebook_profile_2005.png"
+                                alt="Exemplo Facebook"
+                            />
+                            <p className="image-caption">Exemplo de Perfil Facebook</p>
+                        </div>
+                    </div>
+
                     <div style={{ marginTop: '20px', borderTop: '1px solid #d8dfea', paddingTop: '15px', display: 'flex', justifyContent: 'flex-end' }}>
                         <button
                             type="submit"
