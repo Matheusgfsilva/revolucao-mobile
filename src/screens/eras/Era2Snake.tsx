@@ -10,6 +10,7 @@ const WIN_CONDITION = 15;
 
 export function Era2Snake({ onComplete, onExit }: EraProps) {
     const [started, setStarted] = useState(false);
+    const [isPlaying, setIsPlaying] = useState(false);
 
     const [snake, setSnake] = useState([{ x: 5, y: 5 }]);
     const [food, setFood] = useState({ x: 8, y: 5 });
@@ -34,9 +35,15 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
         setGameOver(false);
         setVictory(false);
         setScore(0);
+        setIsPlaying(false);
+    };
+
+    const handleStartPlaying = () => {
+        setIsPlaying(true);
     };
 
     const pushInput = (newDir: { x: number, y: number }) => {
+        handleStartPlaying();
         // Para evitar espamar a mesma direção
         const lastInQueue = inputQueue.current.length > 0 ? inputQueue.current[inputQueue.current.length - 1] : lastProcessedDir.current;
 
@@ -58,7 +65,7 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
     const requestRef = useRef<number>();
 
     const move = useCallback(() => {
-        if (gameOver || victory || !started) return;
+        if (gameOver || victory || !started || !isPlaying) return;
 
         // Consome 1 input da fila
         let currentDir = dir;
@@ -111,7 +118,7 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
             newSnake.pop(); // Remove tail if no food eaten
         }
         setSnake(newSnake);
-    }, [snake, dir, food, gameOver, victory, started, score]);
+    }, [snake, dir, food, gameOver, victory, started, score, isPlaying]);
 
     const gameLoop = useCallback((currentTime: number) => {
         if (!loopState.current.lastTime) loopState.current.lastTime = currentTime;
@@ -130,14 +137,14 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
     }, [move]);
 
     useEffect(() => {
-        if (started && !gameOver && !victory) {
+        if (started && isPlaying && !gameOver && !victory) {
             loopState.current.lastTime = performance.now();
             requestRef.current = requestAnimationFrame(gameLoop);
         }
         return () => {
             if (requestRef.current) cancelAnimationFrame(requestRef.current);
         }
-    }, [started, gameOver, victory, gameLoop]);
+    }, [started, isPlaying, gameOver, victory, gameLoop]);
 
     useEffect(() => {
         loopState.current.tickRate = Math.max(80, 200 - (score * 5));
@@ -146,6 +153,7 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (!started) return;
+            handleStartPlaying();
             switch (e.key) {
                 case 'ArrowUp': pushInput({ x: 0, y: -1 }); e.preventDefault(); break;
                 case 'ArrowDown': pushInput({ x: 0, y: 1 }); e.preventDefault(); break;
@@ -158,6 +166,7 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [started]);
 
     if (!started) {
@@ -196,7 +205,32 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
                     <p style={{ color: 'var(--text-muted)' }}>Score: {score * 10}</p>
                 </div>
 
-                <div className="snake-grid">
+                <div
+                    className="snake-grid"
+                    style={{ position: 'relative', cursor: 'pointer' }}
+                    onClick={handleStartPlaying}
+                    onTouchStart={handleStartPlaying}
+                >
+                    {!isPlaying && !gameOver && !victory && (
+                        <div style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                            color: 'white',
+                            textAlign: 'center',
+                            fontWeight: 'bold',
+                            zIndex: 10,
+                            borderRadius: '8px'
+                        }}>
+                            Toque ou aperte uma tecla<br />para começar
+                        </div>
+                    )}
                     {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, i) => {
                         const x = i % GRID_SIZE;
                         const y = Math.floor(i / GRID_SIZE);

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 import './Era5Social.css'; // We'll create this file next for animations
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
@@ -185,64 +186,28 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
 
     if (!started) {
         return (
-            <div className="screen center-content">
-                <button
-                    style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }}
-                    className="btn-outline"
-                    onClick={onExit}
-                >
-                    Sair
-                </button>
-                <div className="card p-6 md:p-8 max-w-[600px] w-full mx-auto my-8 text-left">
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-emerald-400 mb-2">
-                        Era 5: A Chegada do Feed (Orkut/Facebook)
-                    </h1>
-
-                    <h2 className="text-xl md:text-2xl font-semibold text-slate-300 mb-6">
-                        2004–2012
-                    </h2>
-
-                    <p className="text-slate-300 text-lg mb-6 leading-relaxed">
-                        Com a popularização da internet banda larga e a evolução dos smartphones, as redes sociais se tornaram o verdadeiro centro da vida digital. O conceito de "feed de notícias" mudou para sempre a forma como consumimos informação.
-                    </p>
-
-                    <ul className="list-disc pl-5 text-left space-y-3 mb-8 text-slate-300 text-lg">
-                        <li><span className="font-semibold text-white">Fim da ordem cronológica</span> e o surgimento dos algoritmos de curadoria.</li>
-                        <li><span className="font-semibold text-white">A economia da atenção</span> onde o engajamento se tornou a principal moeda.</li>
-                        <li><span className="font-semibold text-white">Explosão de conteúdo viral</span> e a ascensão dos influenciadores digitais.</li>
-                        <li><span className="font-semibold text-white">Transição de plataformas</span> de mesa para o paradigma "mobile first".</li>
-                    </ul>
-
-                    <p className="text-slate-300 text-lg mb-8 leading-relaxed">
-                        O Orkut nos ensinou a interagir online (quem nunca avaliou alguém como confiável e legal?). O Facebook uniu tudo isso em uma linha do tempo poderosa, fazendo das redes a nova praça pública do mundo moderno.
-                    </p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-                        {/* Placeholder Imagem 1 */}
-                        <div className="flex flex-col items-center">
-                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
-                                <img src="https://s2-techtudo.glbimg.com/cuG8ZJ_gLnkKLpck2naefgScS9U=/0x0:620x353/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/G/s/Zng0vJRSyQauuEg5gF4w/2012-07-13-recuperar-orkut-2.jpg" alt="A nostálgica tela de Perfil e Scraps do Orkut" className="w-full h-full object-cover opacity-90 transition-opacity hover:opacity-100" />
-                            </div>
-                            <p className="text-center text-xs text-slate-400 mt-2 px-2">A nostálgica tela de Perfil e Scraps do Orkut</p>
-                        </div>
-
-                        {/* Placeholder Imagem 2 */}
-                        <div className="flex flex-col items-center">
-                            <div className="w-full h-40 bg-slate-700/60 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
-                                <img src="https://preview.redd.it/remember-when-facebook-mobile-used-to-look-like-this-back-v0-fodfjbdhihse1.jpg?width=520&format=pjpg&auto=webp&s=8a02fe005e15c07ea3ebb88aca5b2c50dc06e1cb" alt="O clássico Feed de Notícias e botão Curtir" className="w-full h-full object-cover opacity-90 transition-opacity hover:opacity-100" />
-                            </div>
-                            <p className="text-center text-xs text-slate-400 mt-2 px-2">O clássico Feed de Notícias e botão Curtir</p>
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={() => setStarted(true)}
-                        className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-emerald-500/20 text-xl tracking-wide"
-                    >
-                        Começar Desafio
-                    </button>
-                </div>
-            </div>
+            <EraHistoricalIntro
+                years="2004–2012"
+                title="Era 5: A Chegada do Feed (Orkut/Facebook)"
+                description={
+                    <>
+                        <p>Com a popularização da internet banda larga e a evolução dos smartphones, as redes sociais se tornaram o verdadeiro centro da vida digital. O conceito de "feed de notícias" mudou para sempre a forma como consumimos informação.</p>
+                        <p>O Orkut nos ensinou a interagir online (quem nunca avaliou alguém como confiável e legal?). O Facebook uniu tudo isso em uma linha do tempo poderosa, fazendo das redes a nova praça pública do mundo moderno.</p>
+                    </>
+                }
+                images={[
+                    {
+                        src: "https://s2-techtudo.glbimg.com/cuG8ZJ_gLnkKLpck2naefgScS9U=/0x0:620x353/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/G/s/Zng0vJRSyQauuEg5gF4w/2012-07-13-recuperar-orkut-2.jpg",
+                        caption: "A nostálgica tela de Perfil e Scraps do Orkut",
+                    },
+                    {
+                        src: "https://preview.redd.it/remember-when-facebook-mobile-used-to-look-like-this-back-v0-fodfjbdhihse1.jpg?width=520&format=pjpg&auto=webp&s=8a02fe005e15c07ea3ebb88aca5b2c50dc06e1cb",
+                        caption: "O clássico Feed de Notícias e botão Curtir",
+                    }
+                ]}
+                onStart={() => setStarted(true)}
+                onExit={onExit}
+            />
         );
     }
 

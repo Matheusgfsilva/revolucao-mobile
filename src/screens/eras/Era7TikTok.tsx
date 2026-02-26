@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -26,7 +27,7 @@ const GAME_DURATION = 15; // Segundos
 export function Era7TikTok({ onComplete, onExit }: EraProps) {
     const [started, setStarted] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
-    const [gameOver, setGameOver] = useState(false);
+    const [, setGameOver] = useState(false);
     const [score, setScore] = useState(0);
     const [combo, setCombo] = useState(0);
     const [maxCombo, setMaxCombo] = useState(0);
@@ -229,64 +230,37 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
 
     if (!started) {
         return (
-            <div className="screen center-content">
-                <button
-                    style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }}
-                    className="btn-outline"
-                    onClick={onExit}
-                >
-                    Sair
-                </button>
-                <div className="card p-6 md:p-8 max-w-[600px] w-full mx-auto my-8 text-left" style={{ touchAction: 'none' }}>
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-emerald-400 mb-2">
-                        Era 7: Algoritmo de Dancinha (TikTok)
-                    </h1>
-
-                    <h2 className="text-xl md:text-2xl font-semibold text-slate-300 mb-6">
-                        2016–2024
-                    </h2>
-
-                    <p className="text-slate-300 text-lg mb-6 leading-relaxed">
-                        A revolução dos vídeos curtos em formato vertical dominou o mundo. O foco mudou das conexões com amigos para o entretenimento algorítmico puro, onde qualquer pessoa pode viralizar em questão de segundos.
-                    </p>
-
-                    <ul className="list-disc pl-5 text-left space-y-3 mb-8 text-slate-300 text-lg">
-                        <li><span className="font-semibold text-white">Vídeos curtos</span>, verticais e em loop infinito.</li>
-                        <li><span className="font-semibold text-white">O poderoso algoritmo "For You"</span> que entende seus gostos rapidamente.</li>
-                        <li><span className="font-semibold text-white">Febre dos desafios de dança</span> (trends) e dublagens (lip-sync).</li>
-                        <li><span className="font-semibold text-white">A tela do celular inteira</span> funcionando como a interface principal.</li>
-                    </ul>
-
-                    <p className="text-slate-300 text-lg mb-8 leading-relaxed">
-                        O Algoritmo da Era 7 exige precisão e carisma! Aperte as <strong>Setas do Teclado</strong> na hora exata que passarem pela zona alvo para não flopar.
-                    </p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-                        <div className="flex flex-col items-center">
-                            <div className="w-full h-40 bg-slate-800/80 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
-                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3uxZWRWy578tv-lxI-F4Y00KN90QgQQZSVQ&s" alt="Interface do TikTok" className="w-full h-full object-contain opacity-90 transition-opacity hover:opacity-100" />
-                            </div>
-                            <p className="text-center text-xs text-slate-400 mt-2 px-2">A febre das dancinhas</p>
-                        </div>
-                        <div className="flex flex-col items-center">
-                            <div className="w-full h-40 bg-slate-800/80 rounded-xl border border-slate-600 flex items-center justify-center text-slate-500 overflow-hidden relative shadow-inner">
-                                <img src="https://s3.amazonaws.com/bizenglish/wp-content/uploads/2023/04/04161629/TikTok-New-Feed-e1680605223207.jpg" alt="Novo Feed do TikTok" className="w-full h-full object-contain opacity-90 transition-opacity hover:opacity-100" />
-                            </div>
-                            <p className="text-center text-xs text-slate-400 mt-2 px-2">O feed infinito vertical</p>
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={() => {
-                            setStarted(true);
-                            startGame();
-                        }}
-                        className="btn-accent w-full py-4 text-xl font-bold rounded-xl transition-transform hover:scale-[1.01] shadow-lg"
-                    >
-                        Gravar Dancinha!
-                    </button>
-                </div>
-            </div>
+            <EraHistoricalIntro
+                title="Era 7: Algoritmo de Dancinha (TikTok)"
+                years="2016–2024"
+                description={
+                    <>
+                        <p>A revolução dos vídeos curtos em formato vertical dominou o mundo. O foco mudou das conexões com amigos para o entretenimento algorítmico puro, onde qualquer pessoa pode viralizar em questão de segundos.</p>
+                        <ul style={{ listStyleType: 'disc', marginTop: '1rem', paddingLeft: '1.5rem', marginBottom: '1rem' }}>
+                            <li>Vídeos curtos, verticais e em loop infinito.</li>
+                            <li>O poderoso algoritmo "For You" que entende seus gostos rapidamente.</li>
+                            <li>Febre dos desafios de dança (trends) e dublagens (lip-sync).</li>
+                            <li>A tela do celular inteira funcionando como a interface principal.</li>
+                        </ul>
+                        <p>O Algoritmo da Era 7 exige precisão e carisma! Aperte as <strong>Setas do Teclado</strong> na hora exata que passarem pela zona alvo para não flopar.</p>
+                    </>
+                }
+                images={[
+                    {
+                        src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3uxZWRWy578tv-lxI-F4Y00KN90QgQQZSVQ&s",
+                        caption: "A febre das dancinhas"
+                    },
+                    {
+                        src: "https://s3.amazonaws.com/bizenglish/wp-content/uploads/2023/04/04161629/TikTok-New-Feed-e1680605223207.jpg",
+                        caption: "O feed infinito vertical"
+                    }
+                ]}
+                onStart={() => {
+                    setStarted(true);
+                    startGame();
+                }}
+                onExit={onExit}
+            />
         );
     }
 

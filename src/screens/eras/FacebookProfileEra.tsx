@@ -1,0 +1,224 @@
+import React, { useState, useRef } from 'react';
+import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+import { useFacebookProfile, FacebookProfile } from '../../hooks/useFacebookProfile';
+
+interface EraProps {
+    state: GameState;
+    onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void;
+    onExit: () => void;
+}
+
+export function FacebookProfileEra({ onComplete, onExit }: EraProps) {
+    const [showIntro, setShowIntro] = useState(true);
+    const { saveFacebookProfile } = useFacebookProfile();
+
+    const [name, setName] = useState('');
+    const [age, setAge] = useState('');
+    const [course, setCourse] = useState('');
+    const [bio, setBio] = useState('');
+    const [photoDataUrl, setPhotoDataUrl] = useState('');
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (file.type !== 'image/jpeg' && file.type !== 'image/png') {
+            alert('Por favor, selecione uma imagem JPG ou PNG.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setPhotoDataUrl(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const handleSaveProfile = (e: React.FormEvent) => {
+        e.preventDefault();
+
+        // Save profile
+        const profile: FacebookProfile = {
+            name: name.trim() || 'Usuário Sem Nome',
+            age: parseInt(age, 10) || 0,
+            course: course.trim(),
+            bio: bio.trim(),
+            photoDataUrl,
+        };
+        saveFacebookProfile(profile);
+
+        // Mark era as complete and exit
+        onComplete({ facebookProfileCreated: true });
+    };
+
+    if (showIntro) {
+        return (
+            <EraHistoricalIntro
+                title="Era 5: Criar Perfil"
+                years="2004–2008"
+                description={
+                    <>
+                        <p>Bem-vindo à era onde a internet começou a se tornar muito mais social!</p>
+                        <p>Antes dos feeds algorítmicos complexos, as redes sociais eram sobre conectar-se com amigos reais, compartilhar fotos e escrever depoimentos.</p>
+                        <p>Sua missão é criar o seu primeiro perfil estilo Facebook antigo.</p>
+                    </>
+                }
+                images={[]}
+                onStart={() => setShowIntro(false)}
+                onExit={onExit}
+            />
+        );
+    }
+
+    return (
+        <div
+            style={{
+                minHeight: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+                backgroundColor: '#edf0f5', // Old FB background color
+                fontFamily: '"lucida grande", tahoma, verdana, arial, sans-serif',
+                position: 'relative',
+                overflowY: 'auto',
+                padding: '20px',
+                alignItems: 'center',
+            }}
+        >
+            {/* Header Fake FB */}
+            <div
+                style={{
+                    backgroundColor: '#3b5998',
+                    color: '#ffffff',
+                    padding: '10px 20px',
+                    width: '100%',
+                    maxWidth: '600px',
+                    borderRadius: '4px',
+                    marginBottom: '20px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                }}
+            >
+                <div style={{ fontWeight: 'bold', fontSize: '18px' }}>EvoluçãoBook</div>
+                <button
+                    onClick={onExit}
+                    style={{
+                        backgroundColor: 'transparent',
+                        border: '1px solid #ffffff',
+                        color: '#ffffff',
+                        padding: '4px 8px',
+                        borderRadius: '3px',
+                        cursor: 'pointer',
+                        fontSize: '12px'
+                    }}
+                >
+                    Sair
+                </button>
+            </div>
+
+            <div
+                style={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #d8dfea',
+                    borderRadius: '4px',
+                    width: '100%',
+                    maxWidth: '600px',
+                    padding: '20px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                }}
+            >
+                <h2 style={{ color: '#3b5998', borderBottom: '1px solid #d8dfea', paddingBottom: '10px', marginTop: 0, fontSize: '16px' }}>
+                    Informações Pessoais
+                </h2>
+                <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '15px' }}>
+
+                    <div>
+                        <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px', fontSize: '12px', color: '#333' }}>Foto de Perfil (JPG/PNG)</label>
+                        <input
+                            type="file"
+                            accept="image/jpeg, image/png"
+                            ref={fileInputRef}
+                            onChange={handlePhotoUpload}
+                            style={{ fontSize: '12px' }}
+                        />
+                        {photoDataUrl && (
+                            <div style={{ marginTop: '10px', width: '100px', height: '100px', border: '1px solid #ccc', padding: '2px' }}>
+                                <img src={photoDataUrl} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            </div>
+                        )}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', flexDirection: 'column' }}>
+                        <label style={{ fontWeight: 'bold', fontSize: '12px', color: '#333' }}>Nome:</label>
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                            style={{ border: '1px solid #bdc7d8', padding: '5px', borderRadius: '2px', fontSize: '14px', color: '#000' }}
+                            required
+                        />
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', flexDirection: 'column' }}>
+                        <label style={{ fontWeight: 'bold', fontSize: '12px', color: '#333' }}>Idade:</label>
+                        <input
+                            type="number"
+                            value={age}
+                            onChange={e => setAge(e.target.value)}
+                            style={{ border: '1px solid #bdc7d8', padding: '5px', borderRadius: '2px', fontSize: '14px', color: '#000' }}
+                            min="1"
+                            max="120"
+                            required
+                        />
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', flexDirection: 'column' }}>
+                        <label style={{ fontWeight: 'bold', fontSize: '12px', color: '#333' }}>Curso / Ocupação:</label>
+                        <input
+                            type="text"
+                            value={course}
+                            onChange={e => setCourse(e.target.value)}
+                            style={{ border: '1px solid #bdc7d8', padding: '5px', borderRadius: '2px', fontSize: '14px', color: '#000' }}
+                        />
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', flexDirection: 'column' }}>
+                        <label style={{ fontWeight: 'bold', fontSize: '12px', color: '#333' }}>Sobre mim:</label>
+                        <textarea
+                            value={bio}
+                            onChange={e => setBio(e.target.value)}
+                            rows={3}
+                            style={{ border: '1px solid #bdc7d8', padding: '5px', borderRadius: '2px', fontSize: '14px', resize: 'vertical', color: '#000' }}
+                            maxLength={150}
+                        />
+                        <div style={{ fontSize: '10px', color: '#777', textAlign: 'right' }}>{bio.length}/150</div>
+                    </div>
+
+                    <div style={{ marginTop: '20px', borderTop: '1px solid #d8dfea', paddingTop: '15px', display: 'flex', justifyContent: 'flex-end' }}>
+                        <button
+                            type="submit"
+                            style={{
+                                backgroundColor: '#3b5998',
+                                color: 'white',
+                                border: '1px solid #29447e',
+                                padding: '5px 15px',
+                                fontWeight: 'bold',
+                                fontSize: '12px',
+                                cursor: 'pointer',
+                                borderRadius: '2px'
+                            }}
+                        >
+                            Salvar Perfil
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    );
+}
