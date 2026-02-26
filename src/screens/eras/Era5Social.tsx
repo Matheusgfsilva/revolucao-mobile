@@ -188,21 +188,28 @@ export function Era5Social({ onComplete, onExit }: EraProps) {
         return (
             <EraHistoricalIntro
                 years="2004–2012"
-                title="Era 5: A Chegada do Feed (Orkut/Facebook)"
+                title="Redes Sociais: Orkut e Facebook"
                 description={
                     <>
-                        <p>Com a popularização da internet banda larga e a evolução dos smartphones, as redes sociais se tornaram o verdadeiro centro da vida digital. O conceito de "feed de notícias" mudou para sempre a forma como consumimos informação.</p>
-                        <p>O Orkut nos ensinou a interagir online (quem nunca avaliou alguém como confiável e legal?). O Facebook uniu tudo isso em uma linha do tempo poderosa, fazendo das redes a nova praça pública do mundo moderno.</p>
+                        <p>Com a popularização da internet banda larga e dos primeiros smartphones, as redes sociais começaram a transformar a forma como as pessoas se conectavam online. Criar um perfil, adicionar amigos e compartilhar momentos virou parte do dia a dia.</p>
+                        <ul style={{ listStyleType: 'disc' }}>
+                            <li>Perfis personalizados com foto, idade, interesses e depoimentos.</li>
+                            <li>Comunidades no Orkut sobre qualquer assunto imaginável.</li>
+                            <li>"Cutucar", mural e pokes no Facebook.</li>
+                            <li>Álbum de fotos digitais substituindo os álbuns físicos.</li>
+                            <li>A construção da identidade online começava a ganhar força.</li>
+                        </ul>
+                        <p>O Orkut dominou especialmente no Brasil, criando uma geração inteira conectada por comunidades e scraps. Pouco depois, o Facebook cresceu globalmente com um visual mais limpo e foco no feed de notícias, consolidando o modelo de rede social que influenciaria todas as plataformas futuras.</p>
                     </>
                 }
                 images={[
                     {
-                        src: "https://s2-techtudo.glbimg.com/cuG8ZJ_gLnkKLpck2naefgScS9U=/0x0:620x353/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/G/s/Zng0vJRSyQauuEg5gF4w/2012-07-13-recuperar-orkut-2.jpg",
-                        caption: "A nostálgica tela de Perfil e Scraps do Orkut",
+                        src: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Orkut_screenshot.png",
+                        caption: "Perfil clássico do Orkut com comunidades e depoimentos.",
                     },
                     {
-                        src: "https://preview.redd.it/remember-when-facebook-mobile-used-to-look-like-this-back-v0-fodfjbdhihse1.jpg?width=520&format=pjpg&auto=webp&s=8a02fe005e15c07ea3ebb88aca5b2c50dc06e1cb",
-                        caption: "O clássico Feed de Notícias e botão Curtir",
+                        src: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Facebook_profile_2005.png",
+                        caption: "Primeiros perfis do Facebook com mural e informações pessoais.",
                     }
                 ]}
                 onStart={() => setStarted(true)}
