@@ -242,7 +242,7 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
                             <li>Febre dos desafios de dança (trends) e dublagens (lip-sync).</li>
                             <li>A tela do celular inteira funcionando como a interface principal.</li>
                         </ul>
-                        <p>O Algoritmo da Era 7 exige precisão e carisma! Aperte as <strong>Setas do Teclado</strong> na hora exata que passarem pela zona alvo para não flopar.</p>
+                        <p>O Algoritmo da Era 7 exige precisão e carisma! Aperte as <strong>Setas do Teclado</strong> na hora exata que passarem pela zona alvo. <strong>Você precisa de pelo menos 1000 pontos para avançar e não flopar.</strong></p>
                     </>
                 }
                 images={[
@@ -326,16 +326,23 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
                     </div>
                 ) : (
                     <div style={{ textAlign: 'center', padding: '1rem 0' }}>
-                        <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: score > 1000 ? 'var(--accent)' : 'white' }}>
-                            {score > 1000 ? "VIRALIZOU! 🚀" : "FLOPOU... 📉"}
+                        <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: score >= 1000 ? 'var(--accent)' : '#ef4444' }}>
+                            {score >= 1000 ? "VIRALIZOU! 🚀" : "FLOPOU... 📉"}
                         </h2>
                         <div style={{ backgroundColor: 'rgba(51, 65, 85, 0.5)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>
                             <p style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>Score Final: <strong>{score}</strong></p>
                             <p>Combo Máximo: <strong>x{maxCombo}</strong></p>
+                            {score < 1000 && <p style={{ color: '#ef4444', marginTop: '0.5rem', fontWeight: 'bold' }}>Você precisa de pelo menos 1000 pontos para avançar.</p>}
                         </div>
-                        <button onClick={concluir} className="btn-accent" style={{ fontSize: '1.2rem', padding: '1rem 2rem' }}>
-                            Postar & Continuar
-                        </button>
+                        {score >= 1000 ? (
+                            <button onClick={concluir} className="btn-accent" style={{ fontSize: '1.2rem', padding: '1rem 2rem' }}>
+                                Postar & Continuar
+                            </button>
+                        ) : (
+                            <button onClick={startGame} className="btn-danger" style={{ fontSize: '1.2rem', padding: '1rem 2rem', width: '100%' }}>
+                                Tentar Novamente
+                            </button>
+                        )}
                     </div>
                 )}
             </Card>

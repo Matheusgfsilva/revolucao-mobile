@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { GameState } from '../state/gameState';
 import { ProgressBar } from '../components/ProgressBar';
 import { useFacebookProfile } from '../hooks/useFacebookProfile';
@@ -13,7 +14,17 @@ const TOTAL_ERAS = 8; // 7 Jogáveis + 1 Final IA
 
 export function MapScreen({ state, onSelectEra, onReset }: MapScreenProps) {
     const { getFacebookProfile } = useFacebookProfile();
-    const fbProfile = getFacebookProfile();
+    const [fbProfile, setFbProfile] = useState(getFacebookProfile());
+
+    // Effect to catch profile changes when state (e.g., era) changes
+    useEffect(() => {
+        setFbProfile(getFacebookProfile());
+    }, [state.era]);
+
+    const handleLocalReset = () => {
+        onReset(); // Calls the central App.tsx reset which clears localStorage
+        setFbProfile(null); // Forces UI to drop the card immediately
+    };
 
     const eras = [
         { id: 1, name: 'T9 & SMS' },
@@ -68,7 +79,7 @@ export function MapScreen({ state, onSelectEra, onReset }: MapScreenProps) {
 
                         <div style={{ marginTop: '3rem', textAlign: 'center' }}>
                             <button
-                                onClick={onReset}
+                                onClick={handleLocalReset}
                                 className="btn-glass"
                                 style={{
                                     borderColor: 'rgba(239, 68, 68, 0.3)',

@@ -24,7 +24,8 @@ export type GameAction =
     | { type: 'COMPLETE_ERA'; payload: { eraId: number; decisoes?: Record<string, any>; upgrades?: Partial<GameState['upgrades']> } }
     | { type: 'SET_ERA'; payload: number }
     | { type: 'RESET_PROGRESS' }
-    | { type: 'LOAD_STATE'; payload: GameState };
+    | { type: 'LOAD_STATE'; payload: GameState }
+    | { type: 'UNLOCK_ALL_ERAS' };
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
     switch (action.type) {
@@ -45,6 +46,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
             return INITIAL_STATE;
         case 'LOAD_STATE':
             return action.payload;
+        case 'UNLOCK_ALL_ERAS':
+            return {
+                ...state,
+                maxEraUnlocked: 9
+            };
         default:
             return state;
     }

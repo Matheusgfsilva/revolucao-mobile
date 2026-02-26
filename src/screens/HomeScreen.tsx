@@ -9,9 +9,19 @@ interface HomeScreenProps {
     onNewGame: () => void;
     onContinue: () => void;
     hasSave: boolean;
+    onUnlockAll: () => void;
 }
 
-export function HomeScreen({ onNewGame, onContinue, hasSave }: HomeScreenProps) {
+export function HomeScreen({ onNewGame, onContinue, hasSave, onUnlockAll }: HomeScreenProps) {
+    const [toastVisible, setToastVisible] = React.useState(false);
+
+    const handleHiddenClick = (e: React.MouseEvent) => {
+        if (e.shiftKey) {
+            onUnlockAll();
+            setToastVisible(true);
+            setTimeout(() => setToastVisible(false), 3000);
+        }
+    };
 
     const playBeep = () => {
         try {
@@ -93,6 +103,43 @@ export function HomeScreen({ onNewGame, onContinue, hasSave }: HomeScreenProps) 
                     </button>
                 </div>
             </div>
+
+            {/* Hidden Dev Button */}
+            <button
+                onClick={handleHiddenClick}
+                style={{
+                    position: 'fixed',
+                    right: '10px',
+                    bottom: '10px',
+                    width: '12px',
+                    height: '12px',
+                    backgroundColor: 'rgba(255,255,255,0.2)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '2px',
+                    cursor: 'default',
+                    zIndex: 9999,
+                    opacity: 0.2
+                }}
+                aria-hidden="true"
+            />
+
+            {toastVisible && (
+                <div style={{
+                    position: 'fixed',
+                    bottom: '30px',
+                    right: '10px',
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    color: '#10b981',
+                    padding: '8px 12px',
+                    borderRadius: '4px',
+                    fontSize: '12px',
+                    zIndex: 9999,
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.5)',
+                    transition: 'opacity 0.3s'
+                }}>
+                    Modo Dev: Todas as eras desbloqueadas!
+                </div>
+            )}
         </div>
     );
 }
