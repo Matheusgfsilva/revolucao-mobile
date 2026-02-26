@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
 export function EraFinalIA({ onComplete, onExit }: EraProps) {
+    const [started, setStarted] = useState(false);
     const [decisoes, setDecisoes] = useState({ lucro: false, saude: false, banFake: false });
 
     const handleDecision = (field: keyof typeof decisoes, value: boolean) => {
@@ -20,6 +22,40 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
             }
         );
     };
+
+    if (!started) {
+        return (
+            <EraHistoricalIntro
+                title="A Era da Inteligência Artificial"
+                years="2020–Atualidade"
+                description={
+                    <>
+                        <p>Com o avanço da computação em nuvem, big data e aprendizado de máquina, a Inteligência Artificial passou a fazer parte do cotidiano. Ferramentas como ChatGPT e Gemini demonstraram que a IA não é mais algo distante, mas uma tecnologia capaz de conversar, criar textos, gerar imagens e auxiliar em tarefas complexas em tempo real.</p>
+                        <ul style={{ listStyleType: 'disc', marginTop: '1rem', paddingLeft: '1.5rem' }}>
+                            <li>Assistentes virtuais cada vez mais naturais e inteligentes.</li>
+                            <li>IA generativa capaz de produzir textos, imagens e códigos.</li>
+                            <li>Algoritmos recomendando conteúdos personalizados.</li>
+                            <li>Modelos como ChatGPT e Gemini ampliando o acesso à criação assistida por IA.</li>
+                            <li>A automação inteligente transformando estudo, trabalho e entretenimento.</li>
+                        </ul>
+                        <p>A Inteligência Artificial representa uma nova fase da revolução digital: não apenas conectividade e redes sociais, mas máquinas capazes de aprender, interpretar e criar. Essa era marca a transição para um mundo onde humanos e sistemas inteligentes interagem constantemente, redefinindo produtividade, criatividade e comunicação.</p>
+                    </>
+                }
+                images={[
+                    {
+                        src: "https://upload.wikimedia.org/wikipedia/commons/6/69/Artificial_neural_network.svg",
+                        caption: "Redes neurais artificiais são a base de muitos sistemas modernos de IA.",
+                    },
+                    {
+                        src: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Artificial_Intelligence_%26_AI_%26_Machine_Learning_-_30212411048.jpg",
+                        caption: "Assistentes baseados em IA se tornaram parte do cotidiano digital.",
+                    }
+                ]}
+                onStart={() => setStarted(true)}
+                onExit={onExit}
+            />
+        );
+    }
 
     return (
         <div className="screen center-content">
