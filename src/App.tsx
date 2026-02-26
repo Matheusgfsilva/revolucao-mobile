@@ -11,11 +11,12 @@ import { Era1T9 } from './screens/eras/Era1T9';
 import { Era2Snake } from './screens/eras/Era2Snake';
 import { Era3Network } from './screens/eras/Era3Network';
 import { Era4Apps } from './screens/eras/Era4Apps';
-import { Era5Social } from './screens/eras/Era5Social';
+import { FacebookProfileEra } from './screens/eras/FacebookProfileEra';
 import { Era6Filters } from './screens/eras/Era6Filters';
 import { Era7TikTok } from './screens/eras/Era7TikTok';
 import { EraFinalIA } from './screens/eras/EraFinalIA';
 import { AnimatedBackground } from './components/AnimatedBackground';
+import { useFacebookProfile } from './hooks/useFacebookProfile';
 
 export default function App() {
     const [state, dispatch] = useReducer(gameReducer, INITIAL_STATE);
@@ -55,6 +56,8 @@ export default function App() {
 
     const handleReset = () => {
         if (window.confirm('Tem certeza? Todo o progresso será perdido.')) {
+            const { clearFacebookProfile } = useFacebookProfile();
+            clearFacebookProfile();
             dispatch({ type: 'RESET_PROGRESS' });
             setIsHome(true);
             setHasSave(false);
@@ -89,7 +92,7 @@ export default function App() {
             {state.era === 2 && <Era2Snake state={state} onComplete={(dec, up) => handleCompleteEra(2, dec, up)} onExit={handleExitEra} />}
             {state.era === 3 && <Era3Network state={state} onComplete={(dec, up) => handleCompleteEra(3, dec, up)} onExit={handleExitEra} />}
             {state.era === 4 && <Era4Apps state={state} onComplete={(dec, up) => handleCompleteEra(4, dec, up)} onExit={handleExitEra} />}
-            {state.era === 5 && <Era5Social state={state} onComplete={(dec, up) => handleCompleteEra(5, dec, up)} onExit={handleExitEra} />}
+            {state.era === 5 && <FacebookProfileEra state={state} onComplete={(dec, up) => handleCompleteEra(5, dec, up)} onExit={handleExitEra} />}
             {state.era === 6 && <Era6Filters state={state} onComplete={(dec, up) => handleCompleteEra(6, dec, up)} onExit={handleExitEra} />}
             {state.era === 7 && <Era7TikTok state={state} onComplete={(dec, up) => handleCompleteEra(7, dec, up)} onExit={handleExitEra} />}
             {state.era === 8 && <EraFinalIA state={state} onComplete={(dec, up) => handleCompleteEra(8, dec, up)} onExit={handleExitEra} />}

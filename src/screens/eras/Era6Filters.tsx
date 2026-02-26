@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+import { useTimer } from '../../hooks/useTimer';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -33,6 +35,27 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
     // Score visualization for current round
     const [roundScore, setRoundScore] = useState<number | null>(null);
 
+    const { progress, isTimeUp, startTimer, stopTimer, resetTimer } = useTimer(15);
+    const [imagesLoaded, setImagesLoaded] = useState(0);
+
+    useEffect(() => {
+        if (started && imagesLoaded >= 2 && roundScore === null && !isTimeUp) {
+            startTimer();
+        }
+    }, [started, imagesLoaded, roundScore, isTimeUp, startTimer]);
+
+    // Auto-confirm when time is up
+    useEffect(() => {
+        if (started && isTimeUp && roundScore === null) {
+            stopTimer();
+            confirmarFiltro();
+        }
+    }, [isTimeUp, roundScore, started, stopTimer]);
+
+    const handleImageLoad = () => {
+        setImagesLoaded(prev => prev + 1);
+    };
+
     const setupRandomDefects = () => {
         // Exemplo: O slider vai de 0 a 2.
         // O valor ideal no slider será um número aleatório entre 0.8 e 1.2
@@ -58,12 +81,16 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
         setCurrentIndex(0);
         setTotalScore(0);
         setIsGameOver(false);
+        setImagesLoaded(0);
+        resetTimer();
         setupRandomDefects();
     };
 
     const nextPhotoMenu = () => {
         if (currentIndex < FOTOS.length - 1) {
             setCurrentIndex(prev => prev + 1);
+            setImagesLoaded(0);
+            resetTimer();
             setupRandomDefects();
         } else {
             setIsGameOver(true);
@@ -76,13 +103,35 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
         const errC = Math.abs(idealContrast - contrast);
         const errS = Math.abs(idealSaturate - saturate);
 
-        // Weigh errors
-        const totalError = (errB * 0.9) + (errC * 0.9) + (errS * 1.0);
+        // Max possible error is 2 per slider, but realistic errors are smaller.
+        // We will consider % error relative to the scale (slider is 0 to 2, diff max 2.0).
+        // Let's use the average error margin:
+        const avgError = (errB + errC + errS) / 3;
 
-        // Tolerance mapping
-        let calculatedScore = Math.floor(100 - (totalError * 120));
+        // Tolerance mapping (Dificuldade Intermediária):
+        // <= 0.06 absolute diff (~ 3.0% of the 2.0 scale) -> Perfect 100
+        // <= 0.18 absolute diff (~ 9.0% of the 2.0 scale) -> Very Good (80-99)
 
-        if (totalError < 0.08) calculatedScore = 100;
+        let calculatedScore = 0;
+
+        if (avgError <= 0.06) {
+            calculatedScore = 100;
+        } else if (avgError <= 0.18) {
+            // Queda linear leve da nota 99 (em err=0.06) até a nota 80 (em err=0.18)
+            // Uma distância de 0.12 mapeia para 19 de penalidade
+            const excessError = avgError - 0.06;
+            const penalty = (excessError / 0.12) * 19;
+            calculatedScore = Math.floor(99 - penalty);
+        } else {
+            // Queda mais rápida para os erros grandes
+            // Mapeia o erro restante (0.18 para 2.0) em penalidades que levam a nota de 80 até 0.
+            const excessError = avgError - 0.18;
+            const maxExcessError = 2.0 - 0.18;
+            // O expoente 1.45 faz a penalidade acelerar, cortando os pontos consideravelmente.
+            const penaltyRatio = Math.pow(excessError / maxExcessError, 1.45);
+            const penalty = penaltyRatio * 80;
+            calculatedScore = Math.floor(80 - penalty);
+        }
 
         if (calculatedScore < 0) calculatedScore = 0;
         if (calculatedScore > 100) calculatedScore = 100;
@@ -93,46 +142,28 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
 
     if (!started) {
         return (
-            <div className="screen center-content">
-                <button
-                    style={{ position: "absolute", top: "1rem", left: "1rem", zIndex: 10, padding: "0.5rem 1rem", fontSize: "0.85rem", opacity: 0.8 }}
-                    className="btn-outline"
-                    onClick={onExit}
-                >
-                    Sair
-                </button>
-                <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-6 md:p-8 shadow-2xl max-w-3xl w-full my-8">
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-emerald-400 mb-2">
-                        Era 6: O Filtro Ideal (Instagram)
-                    </h1>
-
-                    <h2 className="text-xl md:text-2xl font-semibold text-slate-300 mb-6">
-                        2010–2016
-                    </h2>
-
-                    <p className="text-slate-300 text-lg mb-6 leading-relaxed">
-                        A cultura da imagem impera. Tirar uma foto não é mais suficiente, a estética exige uma curadoria perfeita. Com o surgimento dos filtros e ferramentas de edição rápidas, todos buscam a perfeição inalcançável.
-                    </p>
-
-                    <ul className="list-disc list-inside space-y-3 mb-8 text-slate-300 text-lg">
-                        <li><span className="font-semibold text-white">Objetivo:</span> Você receberá 7 fotos que sofreram distorções pesadas.</li>
-                        <li><span className="font-semibold text-white">Sua Missão:</span> Use os sliders para retornar as imagens ao seu estado "Perfeito" (Original e Centralizada).</li>
-                        <li><span className="font-semibold text-white">Pontuação:</span> Quanto mais próximo do perfeito, maior sua nota. Para vencer, faça no mínimo <strong className="text-emerald-400">400 Pontos</strong>.</li>
-                    </ul>
-
-                    <button
-                        onClick={startGame}
-                        className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-emerald-500/20 text-xl tracking-wide"
-                    >
-                        Começar Edição
-                    </button>
-                </div>
-            </div>
+            <EraHistoricalIntro
+                title="Era 6: O Filtro Ideal (Instagram)"
+                years="2010–2016"
+                description={
+                    <>
+                        <p>A cultura da imagem impera. Tirar uma foto não é mais suficiente, a estética exige uma curadoria perfeita. Com o surgimento dos filtros e ferramentas de edição rápidas, todos buscam a perfeição inalcançável.</p>
+                        <ul style={{ listStyleType: 'disc', marginTop: '1rem', paddingLeft: '1.5rem' }}>
+                            <li>Objetivo: Você receberá 7 fotos que sofreram distorções pesadas.</li>
+                            <li>Sua Missão: Use os sliders para retornar as imagens ao seu estado "Perfeito" (Original e Centralizada).</li>
+                            <li>Pontuação: Quanto mais próximo do perfeito, maior sua nota. Para vencer, faça no mínimo 350 Pontos.</li>
+                        </ul>
+                    </>
+                }
+                images={[]}
+                onStart={startGame}
+                onExit={onExit}
+            />
         );
     }
 
     if (isGameOver) {
-        const venceu = totalScore >= 400;
+        const venceu = totalScore >= 350;
         return (
             <div className="screen center-content">
                 <Card title="Resultado: A Estética Perfeita?">
@@ -140,7 +171,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                         <h2 style={{ fontSize: '3rem', color: venceu ? '#10b981' : '#ef4444', marginBottom: '0.5rem' }}>
                             {totalScore} / 700
                         </h2>
-                        <p style={{ fontSize: '1.2rem', color: '#94a3b8' }}>Você precisava de 400 pontos.</p>
+                        <p style={{ fontSize: '1.2rem', color: '#94a3b8' }}>Você precisava de 350 pontos.</p>
 
                         <div style={{ marginTop: '2rem', padding: '1.5rem', backgroundColor: '#1e293b', borderRadius: '8px' }}>
                             {venceu ? (
@@ -179,34 +210,69 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
 
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
 
-                        {/* Imagem Container - MAIOR E SEM CORTES MAS COM TAMANHO MAXIMO RELATIVO */}
+                        {/* Progresso Visual (Timer) */}
+                        {started && (
+                            <div style={{ width: '100%', maxWidth: '800px', height: '12px', backgroundColor: '#334155', borderRadius: '6px', overflow: 'hidden', margin: '-1rem 0 1rem 0' }}>
+                                <div style={{
+                                    height: '100%',
+                                    width: `${progress}%`,
+                                    backgroundColor: progress > 80 ? '#ef4444' : '#3b82f6',
+                                    boxShadow: progress > 80 ? '0 0 10px #ef4444' : 'none',
+                                    transition: 'width 0.1s linear, background-color 0.3s ease'
+                                }} />
+                            </div>
+                        )}
+
+                        {/* Imagem Container - Layout Lado a Lado Responsivo */}
                         <div style={{
                             width: '100%',
                             maxWidth: '800px',
-                            height: '45vh',
-                            minHeight: '250px',
+                            height: '35vh',
+                            minHeight: '180px',
+                            maxHeight: '350px',
                             backgroundColor: '#0f172a',
                             borderRadius: '12px',
                             boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
-                            overflow: 'hidden',
                             border: '4px solid #334155',
                             display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                            flexDirection: 'row',
                             position: 'relative'
                         }}>
-                            {/* Imagem Inteira Contida sem crop */}
-                            <img
-                                src={currentPhoto.url}
-                                alt={currentPhoto.title}
-                                style={{
-                                    width: '100%',
-                                    height: '100%',
-                                    objectFit: 'contain',
-                                    filter: `brightness(${renderBrightness}) contrast(${renderContrast}) saturate(${renderSaturate})`,
-                                    transition: roundScore !== null ? 'filter 0.5s ease' : 'none'
-                                }}
-                            />
+                            {/* Edição */}
+                            <div style={{ flex: 1, position: 'relative', borderRight: '2px solid #334155', overflow: 'hidden' }}>
+                                <div style={{ position: 'absolute', top: '5px', left: '50%', transform: 'translateX(-50%)', backgroundColor: 'rgba(0,0,0,0.6)', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', color: '#fff', zIndex: 10 }}>
+                                    Edição
+                                </div>
+                                <img
+                                    src={currentPhoto.url}
+                                    alt="Edição"
+                                    onLoad={handleImageLoad}
+                                    style={{
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'contain',
+                                        filter: `brightness(${renderBrightness}) contrast(${renderContrast}) saturate(${renderSaturate})`,
+                                        transition: roundScore !== null ? 'filter 0.5s ease' : 'none'
+                                    }}
+                                />
+                            </div>
+
+                            {/* Original */}
+                            <div style={{ flex: 1, position: 'relative', borderLeft: '2px solid #334155', overflow: 'hidden' }}>
+                                <div style={{ position: 'absolute', top: '5px', left: '50%', transform: 'translateX(-50%)', backgroundColor: 'rgba(0,0,0,0.6)', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', color: '#fff', zIndex: 10 }}>
+                                    Original
+                                </div>
+                                <img
+                                    src={currentPhoto.url}
+                                    alt="Original"
+                                    onLoad={handleImageLoad}
+                                    style={{
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'contain'
+                                    }}
+                                />
+                            </div>
                         </div>
 
                         {roundScore !== null && (
@@ -219,53 +285,62 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                         )}
 
                         {/* Controles Cegos */}
-                        <div style={{ width: '100%', maxWidth: '600px', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+                        <div style={{
+                            width: '100%',
+                            maxWidth: '600px',
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            gap: '0.8rem',
+                            alignItems: 'end'
+                        }}>
 
-                            <div className="slider-group bg-slate-800 p-4 rounded-xl shadow-inner">
-                                <label className="text-slate-300 font-semibold mb-2 block">
+                            <div className="slider-group bg-slate-800 p-3 rounded-xl shadow-inner">
+                                <label className="text-slate-300 font-semibold mb-2 block text-sm">
                                     Luz
                                 </label>
                                 <input
-                                    disabled={roundScore !== null}
+                                    disabled={roundScore !== null || isTimeUp}
                                     type="range" min="0" max="2" step="0.05"
                                     value={brightness} onChange={e => setBrightness(Number(e.target.value))}
                                     style={{ width: '100%' }}
                                 />
                             </div>
 
-                            <div className="slider-group bg-slate-800 p-4 rounded-xl shadow-inner">
-                                <label className="text-slate-300 font-semibold mb-2 block">
+                            <div className="slider-group bg-slate-800 p-3 rounded-xl shadow-inner">
+                                <label className="text-slate-300 font-semibold mb-2 block text-sm">
                                     Contraste
                                 </label>
                                 <input
-                                    disabled={roundScore !== null}
+                                    disabled={roundScore !== null || isTimeUp}
                                     type="range" min="0" max="2" step="0.05"
                                     value={contrast} onChange={e => setContrast(Number(e.target.value))}
                                     style={{ width: '100%' }}
                                 />
                             </div>
 
-                            <div className="slider-group bg-slate-800 p-4 rounded-xl shadow-inner">
-                                <label className="text-slate-300 font-semibold mb-2 block">
+                            <div className="slider-group bg-slate-800 p-3 rounded-xl shadow-inner">
+                                <label className="text-slate-300 font-semibold mb-2 block text-sm">
                                     Saturação
                                 </label>
                                 <input
-                                    disabled={roundScore !== null}
+                                    disabled={roundScore !== null || isTimeUp}
                                     type="range" min="0" max="2" step="0.05"
                                     value={saturate} onChange={e => setSaturate(Number(e.target.value))}
                                     style={{ width: '100%' }}
                                 />
                             </div>
 
-                            {roundScore === null ? (
-                                <button onClick={confirmarFiltro} className="btn-accent mt-4" style={{ padding: '1rem', fontSize: '1.3rem' }}>
-                                    Confirmar Edição
-                                </button>
-                            ) : (
-                                <button onClick={nextPhotoMenu} className="btn-accent mt-4" style={{ padding: '1rem', fontSize: '1.3rem', backgroundColor: '#3b82f6' }}>
-                                    Próxima Foto ➔
-                                </button>
-                            )}
+                            <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center' }}>
+                                {roundScore === null ? (
+                                    <button onClick={() => { stopTimer(); confirmarFiltro(); }} className="btn-accent" style={{ padding: '0.8rem 2rem', fontSize: '1.2rem', width: '100%', maxWidth: '300px' }}>
+                                        Confirmar Edição
+                                    </button>
+                                ) : (
+                                    <button onClick={nextPhotoMenu} className="btn-accent" style={{ padding: '0.8rem 2rem', fontSize: '1.2rem', backgroundColor: '#3b82f6', width: '100%', maxWidth: '300px' }}>
+                                        Próxima Foto ➔
+                                    </button>
+                                )}
+                            </div>
 
                         </div>
                     </div>
