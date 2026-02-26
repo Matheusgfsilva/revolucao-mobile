@@ -98,40 +98,24 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
     };
 
     const confirmarFiltro = () => {
-        // Calculation Error based on absolute distance to the generated ideals
+        // Cálculo do erro absoluto para cada slider
         const errB = Math.abs(idealBrightness - brightness);
         const errC = Math.abs(idealContrast - contrast);
         const errS = Math.abs(idealSaturate - saturate);
 
-        // Max possible error is 2 per slider, but realistic errors are smaller.
-        // We will consider % error relative to the scale (slider is 0 to 2, diff max 2.0).
-        // Let's use the average error margin:
-        const avgError = (errB + errC + errS) / 3;
+        // MAX_DIFF estipulado em 45% (0.45 na nossa escala de 0.0 a 2.0)
+        const MAX_DIFF = 0.45;
 
-        // Tolerance mapping (Dificuldade Intermediária):
-        // <= 0.06 absolute diff (~ 3.0% of the 2.0 scale) -> Perfect 100
-        // <= 0.18 absolute diff (~ 9.0% of the 2.0 scale) -> Very Good (80-99)
+        // Normalização clampada (0 a 1)
+        const nB = Math.min(errB / MAX_DIFF, 1.0);
+        const nC = Math.min(errC / MAX_DIFF, 1.0);
+        const nS = Math.min(errS / MAX_DIFF, 1.0);
 
-        let calculatedScore = 0;
+        // Combinação dos erros via RMS (Root Mean Square)
+        const error = Math.sqrt((nB * nB + nC * nC + nS * nS) / 3);
 
-        if (avgError <= 0.06) {
-            calculatedScore = 100;
-        } else if (avgError <= 0.18) {
-            // Queda linear leve da nota 99 (em err=0.06) até a nota 80 (em err=0.18)
-            // Uma distância de 0.12 mapeia para 19 de penalidade
-            const excessError = avgError - 0.06;
-            const penalty = (excessError / 0.12) * 19;
-            calculatedScore = Math.floor(99 - penalty);
-        } else {
-            // Queda mais rápida para os erros grandes
-            // Mapeia o erro restante (0.18 para 2.0) em penalidades que levam a nota de 80 até 0.
-            const excessError = avgError - 0.18;
-            const maxExcessError = 2.0 - 0.18;
-            // O expoente 1.45 faz a penalidade acelerar, cortando os pontos consideravelmente.
-            const penaltyRatio = Math.pow(excessError / maxExcessError, 1.45);
-            const penalty = penaltyRatio * 80;
-            calculatedScore = Math.floor(80 - penalty);
-        }
+        // Curva de pontuação punitiva intermediária (Expoente 2.1)
+        let calculatedScore = Math.round(100 * Math.pow(1 - error, 2.1));
 
         if (calculatedScore < 0) calculatedScore = 0;
         if (calculatedScore > 100) calculatedScore = 100;
@@ -151,7 +135,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                         <ul style={{ listStyleType: 'disc', marginTop: '1rem', paddingLeft: '1.5rem' }}>
                             <li>Objetivo: Você receberá 7 fotos que sofreram distorções pesadas.</li>
                             <li>Sua Missão: Use os sliders para retornar as imagens ao seu estado "Perfeito" (Original e Centralizada).</li>
-                            <li>Pontuação: Quanto mais próximo do perfeito, maior sua nota. Para vencer, faça no mínimo 350 Pontos.</li>
+                            <li>Pontuação: Quanto mais próximo do perfeito, maior sua nota. Para vencer, faça no mínimo 300 Pontos.</li>
                         </ul>
                     </>
                 }
@@ -163,7 +147,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
     }
 
     if (isGameOver) {
-        const venceu = totalScore >= 350;
+        const venceu = totalScore >= 300;
         return (
             <div className="screen center-content">
                 <Card title="Resultado: A Estética Perfeita?">
@@ -171,7 +155,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                         <h2 style={{ fontSize: '3rem', color: venceu ? '#10b981' : '#ef4444', marginBottom: '0.5rem' }}>
                             {totalScore} / 700
                         </h2>
-                        <p style={{ fontSize: '1.2rem', color: '#94a3b8' }}>Você precisava de 350 pontos.</p>
+                        <p style={{ fontSize: '1.2rem', color: '#94a3b8' }}>Você precisava de 300 pontos.</p>
 
                         <div style={{ marginTop: '2rem', padding: '1.5rem', backgroundColor: '#1e293b', borderRadius: '8px' }}>
                             {venceu ? (

@@ -42,6 +42,8 @@ export default function App() {
     if (!isLoaded) return <div>Carregando...</div>;
 
     const handleNewGame = () => {
+        const { clearFacebookProfile } = useFacebookProfile();
+        clearFacebookProfile();
         dispatch({ type: 'RESET_PROGRESS' });
         setIsHome(false);
     };
@@ -64,6 +66,12 @@ export default function App() {
         }
     };
 
+    const handleUnlockAll = () => {
+        dispatch({ type: 'UNLOCK_ALL_ERAS' });
+        setHasSave(true);
+        saveState({ ...state, maxEraUnlocked: 9 });
+    };
+
     const handleCompleteEra = (eraId: number, decisoes = {}, upgrades = {}) => {
         dispatch({ type: 'COMPLETE_ERA', payload: { eraId, decisoes, upgrades } });
     };
@@ -77,7 +85,7 @@ export default function App() {
     };
 
     if (isHome) {
-        return <HomeScreen onNewGame={handleNewGame} onContinue={handleContinue} hasSave={hasSave} />;
+        return <HomeScreen onNewGame={handleNewGame} onContinue={handleContinue} hasSave={hasSave} onUnlockAll={handleUnlockAll} />;
     }
 
     // Se o era for -1, pode indicar que terminou, mas vamos usar MaxEraUnlocked ou o MapScreen.
