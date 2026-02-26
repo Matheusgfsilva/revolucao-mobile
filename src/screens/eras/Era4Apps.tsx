@@ -30,6 +30,7 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
     const [score, setScore] = useState(0);
 
     const [birdPos, setBirdPos] = useState(GAME_HEIGHT / 2);
+    const [birdAngle, setBirdAngle] = useState(0);
     const [pipes, setPipes] = useState<Pipe[]>([]);
 
     const requestRef = useRef<number>();
@@ -38,6 +39,7 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
     const stateRef = useRef({
         birdPos: GAME_HEIGHT / 2,
         birdVelocity: 0,
+        birdAngle: 0,
         pipes: [] as Pipe[],
         score: 0,
         isPlaying: false,
@@ -48,6 +50,7 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
 
     const updateRender = () => {
         setBirdPos(stateRef.current.birdPos);
+        setBirdAngle(stateRef.current.birdAngle);
         setPipes([...stateRef.current.pipes]);
         setScore(stateRef.current.score);
     };
@@ -61,6 +64,7 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
         stateRef.current = {
             birdPos: GAME_HEIGHT / 2,
             birdVelocity: 0,
+            birdAngle: 0,
             pipes: [],
             score: 0,
             isPlaying: true,
@@ -128,6 +132,23 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
         // Physics
         state.birdVelocity += GRAVITY * fpsScale;
         state.birdPos += state.birdVelocity * fpsScale;
+
+        // Calculate target angle based on velocity
+        // jump force is -4.5 max down speed is roughly +10 easily
+        let targetAngle = 0;
+        if (state.birdVelocity < 0) {
+            // Ascending: tilt upwards quickly
+            targetAngle = -25;
+        } else {
+            // Descending: tilt downwards gradually
+            // Map positive velocity (0 to 10) to angle (0 to 90)
+            const mappedAngle = (state.birdVelocity / 8) * 90;
+            targetAngle = Math.min(mappedAngle, 90);
+        }
+
+        // Lerp angle for smooth rotation
+        const rotationSmoothFactor = state.birdVelocity < 0 ? 0.3 : 0.1; // Snap up faster, tilt down slower
+        state.birdAngle = state.birdAngle + (targetAngle - state.birdAngle) * rotationSmoothFactor * fpsScale;
 
         // Boundaries
         if (state.birdPos < 0) {
@@ -305,10 +326,14 @@ export function Era4Apps({ onComplete, onExit }: EraProps) {
                             top: `${birdPos}px`,
                             width: `${BIRD_SIZE}px`,
                             height: `${BIRD_SIZE}px`,
-                            backgroundColor: '#f8d038',
-                            borderRadius: '50%',
-                            border: '2px solid #333',
-                            zIndex: 10
+                            zIndex: 10,
+                            backgroundImage: `url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAYBAMAAABtiDI6AAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JQAAgIMAAPn/AACA6QAAdTAAAOpgAAA6mAAAF2+SX8VGAAAAG1BMVEUAAABTOEb614z6+vr4tzPX5sz8OADggCz///+gdOUrAAAAAXRSTlMAQObYZgAAAAFiS0dECIbelXoAAAAJcEhZcwAACxMAAAsTAQCanBgAAAAHdElNRQfjAwwAAhPn+iW4AAAAaUlEQVQY04XR0Q3AIAgEUFa4FVjBFVihK7iC6/dE2tqi6f3dS8SIIh54ZMpXAFVFKdgLuxnhoSRgpxyEoCQw+5eeoI34rcUpXrIQJSgF1YOFjMmtod4bySKsPbgOrUQwbFpslpg+/8RLTmK0NnWK1qPLAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDE5LTAzLTExVDE4OjAyOjE5KzA2OjAw4So5wwAAACV0RVh0ZGF0ZTptb2RpZnkAMjAxOS0wMy0xMVQxODowMjoxOSswNjowMJB3gX8AAAAASUVORK5CYII=')`,
+                            backgroundSize: 'contain',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundPosition: 'center',
+                            imageRendering: 'pixelated',
+                            transform: `rotate(${birdAngle}deg)`,
+                            transition: 'transform 0.05s linear'
                         }} />
 
                         {pipes.map((pipe, i) => (
