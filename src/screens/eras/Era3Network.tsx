@@ -9,6 +9,7 @@ export function Era3Network({ onComplete, onExit }: EraProps) {
     const [started, setStarted] = useState(false);
     const [pos, setPos] = useState({ x: 150, y: 150 });
     const [isDragging, setIsDragging] = useState(false);
+    const [hasMoved, setHasMoved] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const [target, setTarget] = useState({ x: 150, y: 150 });
     const [signal, setSignal] = useState(0);
@@ -19,11 +20,18 @@ export function Era3Network({ onComplete, onExit }: EraProps) {
         if (!initializedRef.current && containerRef.current && started) {
             initializedRef.current = true;
             const rect = containerRef.current.getBoundingClientRect();
-            setTarget({
-                x: Math.random() * (rect.width - 60) + 30,
-                y: Math.random() * (rect.height - 60) + 30
-            });
-            setPos({ x: rect.width / 2, y: rect.height / 2 }); // Centraliza inicialmente
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            let targetX, targetY, dist;
+            do {
+                targetX = Math.random() * (rect.width - 60) + 30;
+                targetY = Math.random() * (rect.height - 60) + 30;
+                dist = Math.hypot(centerX - targetX, centerY - targetY);
+            } while (dist < 150);
+
+            setTarget({ x: targetX, y: targetY });
+            setPos({ x: centerX, y: centerY }); // Centraliza inicialmente
         }
     }, [started]);
 
@@ -39,10 +47,10 @@ export function Era3Network({ onComplete, onExit }: EraProps) {
 
         setSignal(currentSignal);
 
-        if (currentSignal === 4) {
+        if (currentSignal === 4 && hasMoved) {
             setMaxSignalAchieved(true);
         }
-    }, [pos, target]);
+    }, [pos, target, hasMoved]);
 
     const updatePos = (e: React.PointerEvent<HTMLDivElement>) => {
         if (!containerRef.current) return;
@@ -65,6 +73,7 @@ export function Era3Network({ onComplete, onExit }: EraProps) {
 
     const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
         if (isDragging && !maxSignalAchieved) {
+            if (!hasMoved) setHasMoved(true);
             updatePos(e);
         }
     };
