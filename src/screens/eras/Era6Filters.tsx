@@ -127,19 +127,31 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
     if (!started) {
         return (
             <EraHistoricalIntro
-                title="Era 6: O Filtro Ideal (Instagram)"
+                title="Estética Mobile: Instagram e a Cultura dos Filtros"
                 years="2010–2016"
                 description={
                     <>
-                        <p>A cultura da imagem impera. Tirar uma foto não é mais suficiente, a estética exige uma curadoria perfeita. Com o surgimento dos filtros e ferramentas de edição rápidas, todos buscam a perfeição inalcançável.</p>
+                        <p>Com os smartphones já populares e as câmeras melhorando rapidamente, o Instagram transformou fotos comuns em “conteúdo”. A estética virou linguagem: editar, filtrar e enquadrar bem passou a ser parte do jeito de se comunicar online.</p>
                         <ul style={{ listStyleType: 'disc', marginTop: '1rem', paddingLeft: '1.5rem' }}>
-                            <li>Objetivo: Você receberá 7 fotos que sofreram distorções pesadas.</li>
-                            <li>Sua Missão: Use os sliders para retornar as imagens ao seu estado "Perfeito" (Original e Centralizada).</li>
-                            <li>Pontuação: Quanto mais próximo do perfeito, maior sua nota. Para vencer, faça no mínimo 300 Pontos.</li>
+                            <li>Filtros e ajustes rápidos (luz, contraste e saturação) viraram padrão.</li>
+                            <li>Feed em formato de vitrine: aparência consistente e “bonita” importava.</li>
+                            <li>Stories e vídeos curtos começaram a ganhar espaço no comportamento digital.</li>
+                            <li>“Postável” virou um conceito: escolher o melhor momento e a melhor foto.</li>
+                            <li>Influenciadores e marcas passaram a crescer dentro da plataforma.</li>
                         </ul>
+                        <p>Essa fase consolidou a ideia de que redes sociais não eram só conversa — eram também imagem, estilo e identidade. O Instagram ajudou a criar uma cultura visual forte, onde editar e apresentar a vida de forma “perfeita” virou rotina e influenciou o design e a dinâmica de praticamente todas as redes que vieram depois.</p>
                     </>
                 }
-                images={[]}
+                images={[
+                    {
+                        src: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png",
+                        caption: "Instagram populariza o compartilhamento de fotos no celular.",
+                    },
+                    {
+                        src: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Instagram_screenshot.png",
+                        caption: "Feed e filtros: a estética vira linguagem nas redes sociais.",
+                    }
+                ]}
                 onStart={startGame}
                 onExit={onExit}
             />

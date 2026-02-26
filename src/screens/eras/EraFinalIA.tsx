@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -58,25 +59,8 @@ const ALL_ROUNDS = [
 ];
 
 export function EraFinalIA({ onComplete, onExit }: EraProps) {
-    // Sorteia 5 rodadas da base total no início do componente
-    const [quizRounds] = useState(() => {
-        const shuffled = [...ALL_ROUNDS].sort(() => 0.5 - Math.random());
-        return shuffled.slice(0, 5);
-    });
-
-    const [currentRound, setCurrentRound] = useState(0);
-    const [timeLeft, setTimeLeft] = useState(5);
-    const [realPosition, setRealPosition] = useState<'left' | 'right'>(Math.random() > 0.5 ? 'left' : 'right');
-    const [isFinished, setIsFinished] = useState(false);
-
-    // Novo Estado para ver o finalizado em tela e só depois sair de vez
-    const [showFinalScreen, setShowFinalScreen] = useState(false);
-
-    const [score, setScore] = useState(0);
-    const [mistakes, setMistakes] = useState(0); // Pontos Negativos/Erros
-
-    const [showResult, setShowResult] = useState(false);
-    const [lastChoiceCorrect, setLastChoiceCorrect] = useState(false);
+    const [started, setStarted] = useState(false);
+    const [decisoes, setDecisoes] = useState({ lucro: false, saude: false, banFake: false });
 
     const handleChoice = (isCorrect: boolean) => {
         if (isFinished || showResult) return;

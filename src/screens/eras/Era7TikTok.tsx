@@ -248,7 +248,8 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
                 images={[
                     {
                         src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3uxZWRWy578tv-lxI-F4Y00KN90QgQQZSVQ&s",
-                        caption: "A febre das dancinhas"
+                        caption: "A febre das dancinhas",
+                        style: { objectPosition: 'top' }
                     },
                     {
                         src: "https://s3.amazonaws.com/bizenglish/wp-content/uploads/2023/04/04161629/TikTok-New-Feed-e1680605223207.jpg",

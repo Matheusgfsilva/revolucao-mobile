@@ -5,7 +5,7 @@ interface EraHistoricalIntroProps {
     title: string;
     years: string;
     description: ReactNode;
-    images: { src: string; caption: string }[];
+    images: { src: string; caption: string; style?: React.CSSProperties }[];
     onStart: () => void;
     onExit?: () => void;
 }
@@ -35,7 +35,7 @@ export function EraHistoricalIntro({ title, years, description, images, onStart,
                         <div className="historical-images-grid">
                             {images.map((img, index) => (
                                 <div key={index} className="historical-image-card">
-                                    <img src={img.src} alt={img.caption} />
+                                    <img src={img.src} alt={img.caption} style={img.style} />
                                     <p className="image-caption">{img.caption}</p>
                                 </div>
                             ))}
