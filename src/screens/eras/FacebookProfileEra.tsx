@@ -217,7 +217,7 @@ export function FacebookProfileEra({ onComplete, onExit }: EraProps) {
                     <div className="historical-images-grid" style={{ marginTop: '10px', marginBottom: '10px' }}>
                         <div className="historical-image-card">
                             <img
-                                src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Orkut_screenshot.png"
+                                src="https://s2-techtudo.glbimg.com/1gXbOA38DLEeHrtfFJZGZxZme0E=/0x0:1143x880/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/t/T/RKgMuZRE6z0nZzWNeA1w/2012-03-06-criar-orkut31.jpg"
                                 alt="Exemplo Orkut"
                             />
                             <p className="image-caption">Exemplo de Perfil Orkut</p>
