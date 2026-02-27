@@ -14,10 +14,10 @@ export function EndScreen({ state, onReset }: EndScreenProps) {
 
     if (wonQuiz) {
         titulo = 'Parabéns!';
-        descricao = 'Você concluiu todas as eras da evolução mobile com sucesso! Conseguiu distinguir a realidade da ficção construída por IA.';
+        descricao = 'Você concluiu todas as eras da evolução mobile com sucesso! Parabéns por ter passado e evoluído por todas as eras que geraram o aparelho celular atual.';
     } else {
         titulo = 'Fim de Jogo';
-        descricao = 'Os robôs vão dominar o mundo mesmo.';
+        descricao = 'Infelizmente você não conseguiu concluir a evolução mobile. Tente novamente!';
     }
 
     return (
