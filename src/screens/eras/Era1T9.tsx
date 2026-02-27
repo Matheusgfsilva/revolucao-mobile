@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
 import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+import { Era1MinigameIntro } from './Era1MinigameIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -33,7 +34,7 @@ const T9_MAP: Record<string, string[]> = {
 };
 
 export function Era1T9({ onComplete, onExit }: EraProps) {
-    const [started, setStarted] = useState(false);
+    const [step, setStep] = useState<'eraIntro' | 'minigameIntro' | 'game'>('eraIntro');
     const [targetFormatado, setTargetFormatado] = useState('');
     const [textoDigitado, setTextoDigitado] = useState('');
 
@@ -105,7 +106,7 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
     // Keyboard support
     useEffect(() => {
         const handleGlobalKeyDown = (e: KeyboardEvent) => {
-            if (!started || venceu) return;
+            if (step !== 'game' || venceu) return;
 
             if (e.key >= '0' && e.key <= '9') {
                 handleKeyPress(e.key);
@@ -121,11 +122,11 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
 
         window.addEventListener('keydown', handleGlobalKeyDown);
         return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-    }, [started, teclaAtual, indiceLetra, charSendoEditado, textoDigitado]);
+    }, [step, teclaAtual, indiceLetra, charSendoEditado, textoDigitado]);
 
     const venceu = verificarVitoria();
 
-    if (!started) {
+    if (step === 'eraIntro') {
         return (
             <EraHistoricalIntro
                 title="Era Pré-Smartphone"
@@ -145,8 +146,17 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
                     { src: 'https://s2-techtudo.glbimg.com/8TDfa_-hI-U_tup2kFpX_hr4WWg=/0x0:1000x577/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2017/l/X/HsEu22TvifwZlQ9joyfg/passo-1.jpg', caption: 'O indestrutível Nokia 3310' },
                     { src: 'https://s2-techtudo.glbimg.com/d7ph_mpjX6U0SkVU0RszdeorMrQ=/1200x/smart/filters:cover():strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2019/V/X/yqoE7TSfy5MlDFKDfZrw/aea7a675b1ae89200b3a8329f36e51d3-970-80.jpg', caption: 'O clássico de flip Motorola V3' }
                 ]}
-                onStart={() => setStarted(true)}
+                onStart={() => setStep('minigameIntro')}
                 onExit={onExit}
+            />
+        );
+    }
+
+    if (step === 'minigameIntro') {
+        return (
+            <Era1MinigameIntro
+                onStart={() => setStep('game')}
+                onBack={() => setStep('eraIntro')}
             />
         );
     }
@@ -186,11 +196,14 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
                 )}
 
                 {!venceu && (
-                    <div className="t9-controls">
-                        <button className="btn-outline" onClick={handleApagar}>Apagar</button>
-                        <button className="btn-accent" onClick={handleConfirmar}>Confirmar Letra</button>
-                        <button className="btn-outline" onClick={handleEspaco}>Espaço</button>
-                        <button className="btn-outline btn-danger" onClick={sortearFrase}>Nova Frase</button>
+                    <div className="t9-controls" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', marginTop: '1rem' }}>
+                        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+                            <button className="btn-danger" style={{ flex: 1 }} onClick={handleApagar}>Apagar</button>
+                            <button className="btn-accent" style={{ flex: 1 }} onClick={handleConfirmar}>Confirmar Letra</button>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <button className="btn-outline" style={{ padding: '0.8rem 2rem' }} onClick={sortearFrase}>Nova Frase</button>
+                        </div>
                     </div>
                 )}
 

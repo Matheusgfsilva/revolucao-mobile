@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
-import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -59,8 +58,17 @@ const ALL_ROUNDS = [
 ];
 
 export function EraFinalIA({ onComplete, onExit }: EraProps) {
-    const [started, setStarted] = useState(false);
-    const [decisoes, setDecisoes] = useState({ lucro: false, saude: false, banFake: false });
+    const [currentRound, setCurrentRound] = useState(0);
+    const [score, setScore] = useState(0);
+    const [mistakes, setMistakes] = useState(0);
+    const [isFinished, setIsFinished] = useState(false);
+    const [showResult, setShowResult] = useState(false);
+    const [lastChoiceCorrect, setLastChoiceCorrect] = useState(false);
+    const [timeLeft, setTimeLeft] = useState(5);
+    const [realPosition, setRealPosition] = useState<'left' | 'right'>('left');
+    const [showFinalScreen, setShowFinalScreen] = useState(false);
+
+    const quizRounds = ALL_ROUNDS;
 
     const handleChoice = (isCorrect: boolean) => {
         if (isFinished || showResult) return;
