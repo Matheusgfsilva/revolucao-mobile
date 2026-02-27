@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { GameState } from '../../state/gameState';
 import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 import { useFacebookProfile, FacebookProfile } from '../../hooks/useFacebookProfile';
+import { Era5MinigameIntro } from './Era5MinigameIntro';
 
 interface EraProps {
     state: GameState;
@@ -11,6 +12,7 @@ interface EraProps {
 
 export function FacebookProfileEra({ onComplete, onExit }: EraProps) {
     const [showIntro, setShowIntro] = useState(true);
+    const [showMinigameIntro, setShowMinigameIntro] = useState(false);
     const { saveFacebookProfile } = useFacebookProfile();
 
     const [name, setName] = useState('');
@@ -82,8 +84,23 @@ export function FacebookProfileEra({ onComplete, onExit }: EraProps) {
                         caption: "Primeiros perfis do Facebook com mural e informações pessoais.",
                     }
                 ]}
-                onStart={() => setShowIntro(false)}
+                onStart={() => {
+                    setShowIntro(false);
+                    setShowMinigameIntro(true);
+                }}
                 onExit={onExit}
+            />
+        );
+    }
+
+    if (showMinigameIntro) {
+        return (
+            <Era5MinigameIntro
+                onStart={() => setShowMinigameIntro(false)}
+                onBack={() => {
+                    setShowMinigameIntro(false);
+                    setShowIntro(true);
+                }}
             />
         );
     }
