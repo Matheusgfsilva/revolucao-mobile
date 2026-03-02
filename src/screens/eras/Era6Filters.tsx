@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
 import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+import { Era6MinigameIntro } from './Era6MinigameIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -16,7 +17,7 @@ const FOTOS = [
 ];
 
 export function Era6Filters({ onComplete, onExit }: EraProps) {
-    const [started, setStarted] = useState(false);
+    const [step, setStep] = useState<'eraIntro' | 'minigameIntro' | 'game'>('eraIntro');
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isGameOver, setIsGameOver] = useState(false);
     const [totalScore, setTotalScore] = useState(0);
@@ -55,7 +56,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
     };
 
     const startGame = () => {
-        setStarted(true);
+        setStep('game');
         setCurrentIndex(0);
         setTotalScore(0);
         setIsGameOver(false);
@@ -98,7 +99,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
         setTotalScore(prev => prev + calculatedScore);
     };
 
-    if (!started) {
+    if (step === 'eraIntro') {
         return (
             <EraHistoricalIntro
                 title="Estética Mobile: Instagram e a Cultura dos Filtros"
@@ -126,8 +127,17 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                         caption: "Feed e filtros: a estética vira linguagem nas redes sociais.",
                     }
                 ]}
-                onStart={startGame}
+                onStart={() => setStep('minigameIntro')}
                 onExit={onExit}
+            />
+        );
+    }
+
+    if (step === 'minigameIntro') {
+        return (
+            <Era6MinigameIntro
+                onStart={startGame}
+                onBack={() => setStep('eraIntro')}
             />
         );
     }

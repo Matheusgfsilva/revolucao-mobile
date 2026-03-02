@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
 import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+import { Era8MinigameIntro } from './Era8MinigameIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -59,7 +60,7 @@ const ALL_ROUNDS = [
 ];
 
 export function EraFinalIA({ onComplete, onExit }: EraProps) {
-    const [step, setStep] = useState<'eraIntro' | 'game'>('eraIntro');
+    const [step, setStep] = useState<'eraIntro' | 'minigameIntro' | 'game'>('eraIntro');
     const [currentRound, setCurrentRound] = useState(0);
     const [score, setScore] = useState(0);
     const [mistakes, setMistakes] = useState(0);
@@ -159,8 +160,19 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
                     { src: 'https://images.unsplash.com/photo-1678483789107-00fa997d91cb?q=80&w=600&h=400&fit=crop', caption: 'Exemplo de conteúdo gerado por IA' },
                     { src: 'https://images.unsplash.com/photo-1664575196412-ed801ceb6579?q=80&w=600&h=400&fit=crop', caption: 'Representação de deepfake e manipulação digital' }
                 ]}
-                onStart={() => setStep('game')}
+                onStart={() => setStep('minigameIntro')}
                 onExit={onExit}
+            />
+        );
+    }
+
+    if (step === 'minigameIntro') {
+        return (
+            <Era8MinigameIntro
+                onStart={() => {
+                    setStep('game');
+                }}
+                onBack={() => setStep('eraIntro')}
             />
         );
     }
