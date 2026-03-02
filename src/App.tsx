@@ -69,7 +69,12 @@ export default function App() {
     const handleUnlockAll = () => {
         dispatch({ type: 'UNLOCK_ALL_ERAS' });
         setHasSave(true);
-        saveState({ ...state, maxEraUnlocked: 9 });
+        saveState({
+            ...state,
+            maxEraUnlocked: 9,
+            decisoes: { ...state.decisoes, wonQuiz: true }
+        });
+        setIsHome(false);
     };
 
     const handleCompleteEra = (eraId: number, decisoes = {}, upgrades = {}) => {

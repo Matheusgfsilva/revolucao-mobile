@@ -76,11 +76,11 @@ export function FacebookProfileEra({ onComplete, onExit }: EraProps) {
                 }
                 images={[
                     {
-                        src: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Orkut_screenshot.png",
+                        src: "/images/orkut_profile.png",
                         caption: "Perfil clássico do Orkut com comunidades e depoimentos.",
                     },
                     {
-                        src: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Facebook_profile_2005.png",
+                        src: "/images/facebook_2005.png",
                         caption: "Primeiros perfis do Facebook com mural e informações pessoais.",
                     }
                 ]}

@@ -119,11 +119,11 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                 }
                 images={[
                     {
-                        src: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png",
+                        src: "/images/instagram_logo.png",
                         caption: "Instagram populariza o compartilhamento de fotos no celular.",
                     },
                     {
-                        src: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Instagram_screenshot.png",
+                        src: "/images/aesthetic_feed.jpg",
                         caption: "Feed e filtros: a estética vira linguagem nas redes sociais.",
                     }
                 ]}
