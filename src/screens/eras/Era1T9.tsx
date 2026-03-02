@@ -41,6 +41,7 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
     // Controle da edição atual
     const [teclaAtual, setTeclaAtual] = useState<string | null>(null);
     const [indiceLetra, setIndiceLetra] = useState(0);
+    const [erroMsg, setErroMsg] = useState<string | null>(null);
 
     // Selecionar frase aleatória
     const sortearFrase = () => {
@@ -59,13 +60,26 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
     // Calcula o caractere atual sendo editado
     const charSendoEditado = teclaAtual ? T9_MAP[teclaAtual][indiceLetra] : '';
 
+    const validarPalavra = (novoTexto: string) => {
+        if (novoTexto.length === targetFormatado.length) {
+            if (novoTexto.toLowerCase() !== targetFormatado.toLowerCase()) {
+                setErroMsg("❌ Palavra incorreta.\nTente novamente.");
+                setTimeout(() => {
+                    setErroMsg(null);
+                    setTextoDigitado('');
+                }, 2000);
+            }
+        }
+    };
+
     const handleKeyPress = (num: string) => {
-        if (!T9_MAP[num]) return;
+        if (erroMsg || !T9_MAP[num]) return;
 
         if (teclaAtual === num) {
             // Cicla pelas opções
             setIndiceLetra((prev) => (prev + 1) % T9_MAP[num].length);
         } else {
+            if (textoDigitado.length >= targetFormatado.length) return;
             // Nova tecla pressionada: apenas define a nova edição (sem confirmar automático)
             setTeclaAtual(num);
             setIndiceLetra(0);
@@ -73,22 +87,26 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
     };
 
     const handleConfirmar = () => {
+        if (erroMsg) return;
         if (teclaAtual) {
-            setTextoDigitado((prev) => prev + charSendoEditado);
+            const novoTexto = textoDigitado + charSendoEditado;
+            setTextoDigitado(novoTexto);
             setTeclaAtual(null);
             setIndiceLetra(0);
+            validarPalavra(novoTexto);
         }
     };
 
     const handleEspaco = () => {
-        // Se tinha algo em edição, confirma e depois coloca espaço? 
-        // Vamos apenas adicionar direto ou se tiver edição primeiro confirmamos?
-        // Mais simples: se clicar espaço, zera edição e põe espaço.
+        if (erroMsg || textoDigitado.length >= targetFormatado.length) return;
         setTeclaAtual(null);
-        setTextoDigitado((prev) => prev + ' ');
+        const novoTexto = textoDigitado + ' ';
+        setTextoDigitado(novoTexto);
+        validarPalavra(novoTexto);
     };
 
     const handleApagar = () => {
+        if (erroMsg) return;
         // Se há caractere sendo editado, apaga ele
         if (teclaAtual) {
             setTeclaAtual(null);
@@ -188,6 +206,14 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
                     </span>
                 </div>
 
+                <div style={{ minHeight: '3.5rem', marginBottom: '0.5rem', textAlign: 'center' }}>
+                    {erroMsg && (
+                        <div style={{ color: '#ef4444', animation: 'fadeIn 0.3s', fontWeight: 'bold' }}>
+                            {erroMsg.split('\n').map((line, i) => <div key={i}>{line}</div>)}
+                        </div>
+                    )}
+                </div>
+
                 {!venceu && (
                     <div className="t9-grid">
                         <button className="btn-outline t9-btn" disabled><span>1</span><span></span></button>
@@ -222,7 +248,9 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
                     </div>
                 )}
 
-                <p style={{ marginTop: '1rem', fontSize: '0.85rem' }}>Dica: pressione a tecla váras vezes para ciclar. Clique em "Confirmar" antes de passar para a próxima letra do mesmo número.</p>
+                {!venceu && (
+                    <p style={{ marginTop: '1rem', fontSize: '0.85rem' }}>Dica: pressione a tecla váras vezes para ciclar. Clique em "Confirmar" antes de passar para a próxima letra do mesmo número.</p>
+                )}
             </Card>
         </div>
     );

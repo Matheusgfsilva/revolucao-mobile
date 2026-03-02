@@ -77,20 +77,22 @@ export function MapScreen({ state, onSelectEra, onReset }: MapScreenProps) {
                             })}
                         </div>
 
-                        <div style={{ marginTop: '3rem', textAlign: 'center' }}>
-                            <button
-                                onClick={handleLocalReset}
-                                className="btn-glass"
-                                style={{
-                                    borderColor: 'rgba(239, 68, 68, 0.3)',
-                                    color: '#fca5a5',
-                                    padding: '0.6rem 1.2rem',
-                                    fontSize: '0.9rem'
-                                }}
-                            >
-                                Resetar Jornada
-                            </button>
-                        </div>
+                        {state.maxEraUnlocked <= TOTAL_ERAS && (
+                            <div style={{ marginTop: '3rem', textAlign: 'center' }}>
+                                <button
+                                    onClick={handleLocalReset}
+                                    className="btn-glass"
+                                    style={{
+                                        borderColor: 'rgba(239, 68, 68, 0.3)',
+                                        color: '#fca5a5',
+                                        padding: '0.6rem 1.2rem',
+                                        fontSize: '0.9rem'
+                                    }}
+                                >
+                                    Resetar Jornada
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
 

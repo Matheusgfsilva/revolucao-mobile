@@ -3,6 +3,8 @@ import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
 import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 import { Era8MinigameIntro } from './Era8MinigameIntro';
+import Confetti from 'react-confetti';
+import { useWindowSize } from 'react-use';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -70,6 +72,7 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
     const [timeLeft, setTimeLeft] = useState(5);
     const [realPosition, setRealPosition] = useState<'left' | 'right'>('left');
     const [showFinalScreen, setShowFinalScreen] = useState(false);
+    const { width, height } = useWindowSize();
 
     const quizRounds = ALL_ROUNDS;
 
@@ -157,8 +160,8 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
                     </>
                 }
                 images={[
-                    { src: 'https://images.unsplash.com/photo-1678483789107-00fa997d91cb?q=80&w=600&h=400&fit=crop', caption: 'Exemplo de conteúdo gerado por IA' },
-                    { src: 'https://images.unsplash.com/photo-1664575196412-ed801ceb6579?q=80&w=600&h=400&fit=crop', caption: 'Representação de deepfake e manipulação digital' }
+                    { src: '/images/ai_fake_1.jpg', caption: 'Exemplo de conteúdo gerado por IA' },
+                    { src: '/images/ai_fake_2.jpg', caption: 'Representação de deepfake e manipulação digital' }
                 ]}
                 onStart={() => setStep('minigameIntro')}
                 onExit={onExit}
@@ -181,46 +184,60 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
         const isVictor = score >= 6;
 
         return (
-            <div className="screen center-content">
-                <Card title={isVictor ? "Parabéns!" : "Fim de Jogo"}>
-                    <div style={{ textAlign: 'center', padding: '1rem' }}>
-                        <div style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>
+            <>
+                {isVictor && (
+                    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, pointerEvents: 'none' }}>
+                        <Confetti
+                            width={width}
+                            height={height}
+                            recycle={false}
+                            numberOfPieces={800}
+                            gravity={0.15}
+                            colors={['#4ade80', '#38bdf8', '#fbbf24', '#f472b6', '#a855f6', '#ffffff']}
+                        />
+                    </div>
+                )}
+                <div className="screen center-content">
+                    <Card title={isVictor ? "Parabéns!" : "Fim de Jogo"}>
+                        <div style={{ textAlign: 'center', padding: '1rem' }}>
+                            <div style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>
+                                {isVictor ? (
+                                    <span style={{ color: '#4ade80', fontWeight: 'bold' }}>Você sobreviveu à desinformação!</span>
+                                ) : (
+                                    <span style={{ color: '#ef4444', fontWeight: 'bold' }}>A IA te enganou!</span>
+                                )}
+                            </div>
+
+                            <p style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>
+                                {isVictor
+                                    ? 'Você concluiu todas as eras da evolução mobile com sucesso! Conseguiu distinguir a realidade da ficção construída por IA.'
+                                    : `Você acertou ${score}/10. Precisa de pelo menos 6/10 para passar. Tente novamente.`}
+                            </p>
+
+                            <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', margin: '2rem 0', fontSize: '1.2rem' }}>
+                                <div style={{ background: 'rgba(74, 222, 128, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid #4ade80' }}>
+                                    <div style={{ color: '#4ade80', fontWeight: 'bold', fontSize: '2rem' }}>{score}</div>
+                                    Acertos
+                                </div>
+                                <div style={{ background: 'rgba(239, 68, 68, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid #ef4444' }}>
+                                    <div style={{ color: '#ef4444', fontWeight: 'bold', fontSize: '2rem' }}>{mistakes}</div>
+                                    Erros
+                                </div>
+                            </div>
+
                             {isVictor ? (
-                                <span style={{ color: '#4ade80', fontWeight: 'bold' }}>Você sobreviveu à desinformação!</span>
+                                <button className="btn-accent" onClick={handleFinishEra} style={{ padding: '1rem 3rem', fontSize: '1.2rem', marginTop: '1rem' }}>
+                                    Continuar
+                                </button>
                             ) : (
-                                <span style={{ color: '#ef4444', fontWeight: 'bold' }}>A IA te enganou!</span>
+                                <button className="btn-danger" onClick={handleRetry} style={{ padding: '1rem 3rem', fontSize: '1.2rem', marginTop: '1rem' }}>
+                                    Jogar novamente
+                                </button>
                             )}
                         </div>
-
-                        <p style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>
-                            {isVictor
-                                ? 'Você concluiu todas as eras da evolução mobile com sucesso! Conseguiu distinguir a realidade da ficção construída por IA.'
-                                : `Você acertou ${score}/10. Precisa de pelo menos 6/10 para passar. Tente novamente.`}
-                        </p>
-
-                        <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', margin: '2rem 0', fontSize: '1.2rem' }}>
-                            <div style={{ background: 'rgba(74, 222, 128, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid #4ade80' }}>
-                                <div style={{ color: '#4ade80', fontWeight: 'bold', fontSize: '2rem' }}>{score}</div>
-                                Acertos
-                            </div>
-                            <div style={{ background: 'rgba(239, 68, 68, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid #ef4444' }}>
-                                <div style={{ color: '#ef4444', fontWeight: 'bold', fontSize: '2rem' }}>{mistakes}</div>
-                                Erros
-                            </div>
-                        </div>
-
-                        {isVictor ? (
-                            <button className="btn-accent" onClick={handleFinishEra} style={{ padding: '1rem 3rem', fontSize: '1.2rem', marginTop: '1rem' }}>
-                                Continuar
-                            </button>
-                        ) : (
-                            <button className="btn-danger" onClick={handleRetry} style={{ padding: '1rem 3rem', fontSize: '1.2rem', marginTop: '1rem' }}>
-                                Jogar novamente
-                            </button>
-                        )}
-                    </div>
-                </Card>
-            </div>
+                    </Card>
+                </div>
+            </>
         );
     }
 

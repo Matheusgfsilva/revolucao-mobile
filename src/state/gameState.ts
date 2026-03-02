@@ -49,7 +49,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'UNLOCK_ALL_ERAS':
             return {
                 ...state,
-                maxEraUnlocked: 9
+                maxEraUnlocked: 9,
+                decisoes: {
+                    ...state.decisoes,
+                    wonQuiz: true
+                }
             };
         default:
             return state;
