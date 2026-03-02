@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
 import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
+import { Era7MinigameIntro } from './Era7MinigameIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -25,7 +26,7 @@ const HIT_TOLERANCE = 10; // % de tolerância para acertar
 const GAME_DURATION = 15; // Segundos
 
 export function Era7TikTok({ onComplete, onExit }: EraProps) {
-    const [started, setStarted] = useState(false);
+    const [step, setStep] = useState<'eraIntro' | 'minigameIntro' | 'game'>('eraIntro');
     const [isPlaying, setIsPlaying] = useState(false);
     const [, setGameOver] = useState(false);
     const [score, setScore] = useState(0);
@@ -56,6 +57,7 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
     };
 
     const startGame = () => {
+        setStep('game');
         setIsPlaying(true);
         setGameOver(false);
         setScore(0);
@@ -228,7 +230,7 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
         onComplete({ dancaScore: score, maxCombo: stateRef.current.maxCombo }, { algoritmoBoost: boost });
     };
 
-    if (!started) {
+    if (step === 'eraIntro') {
         return (
             <EraHistoricalIntro
                 title="Era 7: Algoritmo de Dancinha (TikTok)"
@@ -256,11 +258,17 @@ export function Era7TikTok({ onComplete, onExit }: EraProps) {
                         caption: "O feed infinito vertical"
                     }
                 ]}
-                onStart={() => {
-                    setStarted(true);
-                    startGame();
-                }}
+                onStart={() => setStep('minigameIntro')}
                 onExit={onExit}
+            />
+        );
+    }
+
+    if (step === 'minigameIntro') {
+        return (
+            <Era7MinigameIntro
+                onStart={startGame}
+                onBack={() => setStep('eraIntro')}
             />
         );
     }
