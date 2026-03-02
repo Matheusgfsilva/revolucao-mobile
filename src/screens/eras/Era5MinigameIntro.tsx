@@ -25,15 +25,6 @@ export function Era5MinigameIntro({ onStart, onBack }: Era5MinigameIntroProps) {
                         <li>Ao salvar, seu perfil ficará visível na lateral direita da tela de seleção de eras até o fim do jogo (ou até reiniciar a jornada).</li>
                     </ul>
 
-                    <div style={{ backgroundColor: 'var(--bg)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', borderLeft: '3px solid var(--accent)' }}>
-                        <h3 style={{ color: 'var(--accent)', marginBottom: '0.5rem', marginTop: 0, fontSize: '1.1rem' }}>💡 Dica de época:</h3>
-                        <ul style={{ listStyleType: 'none', paddingLeft: 0, color: 'var(--warning)', fontWeight: 'bold' }}>
-                            <li style={{ marginBottom: '0.25rem' }}>Menos era mais.</li>
-                            <li style={{ marginBottom: '0.25rem' }}>Uma frase simples já virava identidade.</li>
-                            <li>"Gosto de música, amigos e viver." já era praticamente um manifesto.</li>
-                        </ul>
-                    </div>
-
                     <h3 style={{ color: 'var(--accent)', marginBottom: '0.5rem', marginTop: '1.5rem' }}>✅ Missão da Era:</h3>
                     <p style={{ marginBottom: '1.5rem' }}>
                         Criar seu perfil clássico — como se você tivesse acabado de "entrar na rede".
