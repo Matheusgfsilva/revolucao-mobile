@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
+import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -58,6 +59,7 @@ const ALL_ROUNDS = [
 ];
 
 export function EraFinalIA({ onComplete, onExit }: EraProps) {
+    const [step, setStep] = useState<'eraIntro' | 'game'>('eraIntro');
     const [currentRound, setCurrentRound] = useState(0);
     const [score, setScore] = useState(0);
     const [mistakes, setMistakes] = useState(0);
@@ -99,17 +101,30 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
     };
 
     const handleFinishEra = () => {
-        onComplete({ wonQuiz: score >= 3 }); // Envia o dado real de complete
+        onComplete({ wonQuiz: score >= 6 }); // Envia o dado real de complete
+    };
+
+    const handleRetry = () => {
+        setCurrentRound(0);
+        setScore(0);
+        setMistakes(0);
+        setIsFinished(false);
+        setShowResult(false);
+        setLastChoiceCorrect(false);
+        setTimeLeft(5);
+        setRealPosition(Math.random() > 0.5 ? 'left' : 'right');
+        setShowFinalScreen(false);
     };
 
     useEffect(() => {
+        if (step !== 'game') return;
         if (timeLeft > 0 && !showResult && !isFinished && !showFinalScreen) {
             const timerId = setTimeout(() => setTimeLeft(prev => prev - 1), 1000);
             return () => clearTimeout(timerId);
         } else if (timeLeft === 0 && !showResult && !isFinished && !showFinalScreen) {
             handleChoice(false); // Time out = erro
         }
-    }, [timeLeft, showResult, isFinished, showFinalScreen, currentRound, score]);
+    }, [timeLeft, showResult, isFinished, showFinalScreen, currentRound, score, step]);
 
     const roundData = quizRounds[currentRound] || quizRounds[0];
 
@@ -122,8 +137,36 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
     // Tornando a foto "gerada por IA" mais sutil: um leve efeito plástico/suavizado em vez de super saturação
     const fakeFilter = "contrast(115%) saturate(105%) blur(0.4px)";
 
+    if (step === 'eraIntro') {
+        return (
+            <EraHistoricalIntro
+                title="Inteligência Artificial & Fake News"
+                years="2016–Presente"
+                description={
+                    <>
+                        <p>Com o avanço da inteligência artificial, a produção de conteúdo se tornou mais rápida, automatizada e extremamente realista. Ao mesmo tempo, a desinformação ganhou escala global, colocando em risco a confiança nas informações online.</p>
+                        <ul style={{ listStyleType: 'disc' }}>
+                            <li>Modelos de IA capazes de gerar textos, imagens e vídeos realistas.</li>
+                            <li>Popularização de assistentes como ChatGPT e Gemini.</li>
+                            <li>Deepfakes e conteúdos manipulados com aparência convincente.</li>
+                            <li>Algoritmos que amplificam informações — verdadeiras ou falsas.</li>
+                            <li>Dificuldade crescente em distinguir o que é real do que é fabricado.</li>
+                        </ul>
+                        <p>A era da IA trouxe inovação sem precedentes, mas também um novo desafio: desenvolver senso crítico digital em um mundo onde qualquer conteúdo pode parecer verdadeiro.</p>
+                    </>
+                }
+                images={[
+                    { src: 'https://images.unsplash.com/photo-1678483789107-00fa997d91cb?q=80&w=600&h=400&fit=crop', caption: 'Exemplo de conteúdo gerado por IA' },
+                    { src: 'https://images.unsplash.com/photo-1664575196412-ed801ceb6579?q=80&w=600&h=400&fit=crop', caption: 'Representação de deepfake e manipulação digital' }
+                ]}
+                onStart={() => setStep('game')}
+                onExit={onExit}
+            />
+        );
+    }
+
     if (showFinalScreen) {
-        const isVictor = score >= 3;
+        const isVictor = score >= 6;
 
         return (
             <div className="screen center-content">
@@ -140,7 +183,7 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
                         <p style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>
                             {isVictor
                                 ? 'Você concluiu todas as eras da evolução mobile com sucesso! Conseguiu distinguir a realidade da ficção construída por IA.'
-                                : 'Os robôs vão dominar o mundo mesmo.'}
+                                : `Você acertou ${score}/10. Precisa de pelo menos 6/10 para passar. Tente novamente.`}
                         </p>
 
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', margin: '2rem 0', fontSize: '1.2rem' }}>
@@ -154,9 +197,15 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
                             </div>
                         </div>
 
-                        <button className="btn-accent" onClick={handleFinishEra} style={{ padding: '1rem 3rem', fontSize: '1.2rem', marginTop: '1rem' }}>
-                            Continuar
-                        </button>
+                        {isVictor ? (
+                            <button className="btn-accent" onClick={handleFinishEra} style={{ padding: '1rem 3rem', fontSize: '1.2rem', marginTop: '1rem' }}>
+                                Continuar
+                            </button>
+                        ) : (
+                            <button className="btn-danger" onClick={handleRetry} style={{ padding: '1rem 3rem', fontSize: '1.2rem', marginTop: '1rem' }}>
+                                Jogar novamente
+                            </button>
+                        )}
                     </div>
                 </Card>
             </div>

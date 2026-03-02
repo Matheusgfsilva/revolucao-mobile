@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card } from '../../components/Card';
 import { GameState } from '../../state/gameState';
 import { EraHistoricalIntro } from '../../components/EraHistoricalIntro';
-import { useTimer } from '../../hooks/useTimer';
 
 interface EraProps { state: GameState; onComplete: (decisoes?: Record<string, any>, upgrades?: any) => void; onExit: () => void; }
 
@@ -35,27 +34,6 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
     // Score visualization for current round
     const [roundScore, setRoundScore] = useState<number | null>(null);
 
-    const { progress, isTimeUp, startTimer, stopTimer, resetTimer } = useTimer(15);
-    const [imagesLoaded, setImagesLoaded] = useState(0);
-
-    useEffect(() => {
-        if (started && imagesLoaded >= 2 && roundScore === null && !isTimeUp) {
-            startTimer();
-        }
-    }, [started, imagesLoaded, roundScore, isTimeUp, startTimer]);
-
-    // Auto-confirm when time is up
-    useEffect(() => {
-        if (started && isTimeUp && roundScore === null) {
-            stopTimer();
-            confirmarFiltro();
-        }
-    }, [isTimeUp, roundScore, started, stopTimer]);
-
-    const handleImageLoad = () => {
-        setImagesLoaded(prev => prev + 1);
-    };
-
     const setupRandomDefects = () => {
         // Exemplo: O slider vai de 0 a 2.
         // O valor ideal no slider será um número aleatório entre 0.8 e 1.2
@@ -81,16 +59,12 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
         setCurrentIndex(0);
         setTotalScore(0);
         setIsGameOver(false);
-        setImagesLoaded(0);
-        resetTimer();
         setupRandomDefects();
     };
 
     const nextPhotoMenu = () => {
         if (currentIndex < FOTOS.length - 1) {
             setCurrentIndex(prev => prev + 1);
-            setImagesLoaded(0);
-            resetTimer();
             setupRandomDefects();
         } else {
             setIsGameOver(true);
@@ -159,7 +133,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
     }
 
     if (isGameOver) {
-        const venceu = totalScore >= 300;
+        const venceu = totalScore >= 270;
         return (
             <div className="screen center-content">
                 <Card title="Resultado: A Estética Perfeita?">
@@ -167,7 +141,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                         <h2 style={{ fontSize: '3rem', color: venceu ? '#10b981' : '#ef4444', marginBottom: '0.5rem' }}>
                             {totalScore} / 700
                         </h2>
-                        <p style={{ fontSize: '1.2rem', color: '#94a3b8' }}>Você precisava de 300 pontos.</p>
+                        <p style={{ fontSize: '1.2rem', color: '#94a3b8' }}>Você precisava de 270 pontos.</p>
 
                         <div style={{ marginTop: '2rem', padding: '1.5rem', backgroundColor: '#1e293b', borderRadius: '8px' }}>
                             {venceu ? (
@@ -206,19 +180,6 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
 
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
 
-                        {/* Progresso Visual (Timer) */}
-                        {started && (
-                            <div style={{ width: '100%', maxWidth: '800px', height: '12px', backgroundColor: '#334155', borderRadius: '6px', overflow: 'hidden', margin: '-1rem 0 1rem 0' }}>
-                                <div style={{
-                                    height: '100%',
-                                    width: `${progress}%`,
-                                    backgroundColor: progress > 80 ? '#ef4444' : '#3b82f6',
-                                    boxShadow: progress > 80 ? '0 0 10px #ef4444' : 'none',
-                                    transition: 'width 0.1s linear, background-color 0.3s ease'
-                                }} />
-                            </div>
-                        )}
-
                         {/* Imagem Container - Layout Lado a Lado Responsivo */}
                         <div style={{
                             width: '100%',
@@ -242,7 +203,6 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                                 <img
                                     src={currentPhoto.url}
                                     alt="Edição"
-                                    onLoad={handleImageLoad}
                                     style={{
                                         width: '100%',
                                         height: '100%',
@@ -261,7 +221,6 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                                 <img
                                     src={currentPhoto.url}
                                     alt="Original"
-                                    onLoad={handleImageLoad}
                                     style={{
                                         width: '100%',
                                         height: '100%',
@@ -295,7 +254,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                                     Luz
                                 </label>
                                 <input
-                                    disabled={roundScore !== null || isTimeUp}
+                                    disabled={roundScore !== null}
                                     type="range" min="0" max="2" step="0.05"
                                     value={brightness} onChange={e => setBrightness(Number(e.target.value))}
                                     style={{ width: '100%' }}
@@ -307,7 +266,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                                     Contraste
                                 </label>
                                 <input
-                                    disabled={roundScore !== null || isTimeUp}
+                                    disabled={roundScore !== null}
                                     type="range" min="0" max="2" step="0.05"
                                     value={contrast} onChange={e => setContrast(Number(e.target.value))}
                                     style={{ width: '100%' }}
@@ -319,7 +278,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
                                     Saturação
                                 </label>
                                 <input
-                                    disabled={roundScore !== null || isTimeUp}
+                                    disabled={roundScore !== null}
                                     type="range" min="0" max="2" step="0.05"
                                     value={saturate} onChange={e => setSaturate(Number(e.target.value))}
                                     style={{ width: '100%' }}
@@ -328,7 +287,7 @@ export function Era6Filters({ onComplete, onExit }: EraProps) {
 
                             <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center' }}>
                                 {roundScore === null ? (
-                                    <button onClick={() => { stopTimer(); confirmarFiltro(); }} className="btn-accent" style={{ padding: '0.8rem 2rem', fontSize: '1.2rem', width: '100%', maxWidth: '300px' }}>
+                                    <button onClick={confirmarFiltro} className="btn-accent" style={{ padding: '0.8rem 2rem', fontSize: '1.2rem', width: '100%', maxWidth: '300px' }}>
                                         Confirmar Edição
                                     </button>
                                 ) : (

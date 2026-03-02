@@ -16,11 +16,7 @@ export function Era4MinigameIntro({ onStart, onBack }: Era4MinigameIntroProps) {
                         mas absurdamente viciantes.
                     </p>
 
-                    <p style={{ fontWeight: 'bold', marginBottom: '1.5rem', textAlign: 'center', fontSize: '1.1rem' }}>
-                        Um toque.<br />
-                        Um erro.<br />
-                        Game over.
-                    </p>
+
 
                     <h3 style={{ color: 'var(--accent)', marginBottom: '1rem', marginTop: '0.5rem' }}>🎮 Como funciona o desafio</h3>
 

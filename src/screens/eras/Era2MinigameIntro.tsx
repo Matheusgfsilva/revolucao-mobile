@@ -10,11 +10,6 @@ export function Era2MinigameIntro({ onStart, onBack }: Era2MinigameIntroProps) {
         <div className="screen center-content">
             <StandardIntroCard title="Como Jogar — Era 2: Cobrinha Clássica">
                 <div style={{ textAlign: 'left', lineHeight: '1.6' }}>
-                    <p style={{ fontStyle: 'italic', marginBottom: '1.5rem', opacity: 0.9 }}>
-                        Antes de app.<br />
-                        Antes de Wi-Fi.<br />
-                        Antes de notificações infinitas.
-                    </p>
 
                     <p style={{ fontWeight: 'bold', marginBottom: '1.5rem', textAlign: 'center', fontSize: '1.1rem' }}>
                         A diversão já vinha instalada de fábrica.

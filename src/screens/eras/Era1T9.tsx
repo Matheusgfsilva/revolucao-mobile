@@ -174,10 +174,18 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
                     <p style={{ fontSize: '1.2rem', fontWeight: 'bold', letterSpacing: '1px' }}>{targetFormatado}</p>
                 </div>
 
-                <div style={{ fontSize: '1.5rem', minHeight: '3rem', marginBottom: '1rem', letterSpacing: '2px', wordBreak: 'break-all' }}>
-                    {textoDigitado}
-                    <span className="t9-current-char">{charSendoEditado}</span>
-                    <span style={{ color: 'var(--border)' }}>_</span>
+                <div style={{ fontSize: '1.5rem', minHeight: '3rem', marginBottom: '1rem', letterSpacing: '6px', wordBreak: 'break-all', textAlign: 'center' }}>
+                    <span style={{ color: 'var(--text)' }}>{textoDigitado}</span>
+                    {charSendoEditado ? (
+                        <span className="t9-current-char" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{charSendoEditado}</span>
+                    ) : (
+                        textoDigitado.length < targetFormatado.length && (
+                            <span className="t9-current-char" style={{ color: 'var(--border)', opacity: 0.8 }}>_</span>
+                        )
+                    )}
+                    <span style={{ color: 'var(--border)', opacity: 0.4 }}>
+                        {'_'.repeat(Math.max(0, targetFormatado.length - textoDigitado.length - 1))}
+                    </span>
                 </div>
 
                 {!venceu && (
@@ -202,7 +210,7 @@ export function Era1T9({ onComplete, onExit }: EraProps) {
                             <button className="btn-accent" style={{ flex: 1 }} onClick={handleConfirmar}>Confirmar Letra</button>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'center' }}>
-                            <button className="btn-outline" style={{ padding: '0.8rem 2rem' }} onClick={sortearFrase}>Nova Frase</button>
+                            <button className="btn-outline" style={{ padding: '0.8rem 2rem' }} onClick={sortearFrase}>Nova Palavra</button>
                         </div>
                     </div>
                 )}

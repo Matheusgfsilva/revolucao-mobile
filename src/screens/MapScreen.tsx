@@ -116,11 +116,11 @@ export function MapScreen({ state, onSelectEra, onReset }: MapScreenProps) {
                     width: 100%;
                 }
                 .map-right-column {
-                    grid-column: 3;
-                    width: 100%;
-                    display: flex;
-                    justify-content: flex-start;
-                    padding-top: 1rem;
+                    position: fixed;
+                    right: 30px;
+                    top: 2rem;
+                    height: fit-content;
+                    z-index: 10;
                 }
                 @media (max-width: 1050px) {
                     .map-content-grid {
@@ -136,6 +136,8 @@ export function MapScreen({ state, onSelectEra, onReset }: MapScreenProps) {
                         margin-bottom: 2rem;
                     }
                     .map-right-column {
+                        position: static;
+                        display: flex;
                         justify-content: center;
                         padding-top: 0;
                     }
