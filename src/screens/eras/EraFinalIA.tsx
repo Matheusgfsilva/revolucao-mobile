@@ -161,7 +161,7 @@ export function EraFinalIA({ onComplete, onExit }: EraProps) {
                 }
                 images={[
                     { src: '/images/ai_fake_1.jpg', caption: 'Exemplo de conteúdo gerado por IA' },
-                    { src: '/images/ai_fake_2.jpg', caption: 'Representação de deepfake e manipulação digital' }
+                    { src: 'https://images-ext-1.discordapp.net/external/uKx_0a3g8wbdgCjJ7Xu6MmA2foSGvRw-IGMLX8TmJIc/https/service-strapi-artifacts-a0b1c2d3.s3.eu-west-1.amazonaws.com/Deepfake_What_It_Is_How_It_s_Created_and_Why_You_Should_Be_Cautious_84e129cec0.webp?format=webp&width=1552&height=873', caption: 'Representação de deepfake e manipulação digital' }
                 ]}
                 onStart={() => setStep('minigameIntro')}
                 onExit={onExit}

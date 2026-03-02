@@ -188,8 +188,8 @@ export function Era2Snake({ onComplete, onExit }: EraProps) {
                     </>
                 }
                 images={[
-                    { src: '/images/nokia_snake.png', caption: 'Interface clássica do Snake' },
-                    { src: 'https://picsum.photos/id/43/600/400', caption: 'Nokia 1100, resistente e confiável' }
+                    { src: 'https://media.discordapp.net/attachments/1474150639650214095/1478107370612588585/cobrinha_jogo.jpg?ex=69a73243&is=69a5e0c3&hm=7e7be91c2c793325e69f40e2600326955f54ed089619bc1c5bc4150e5ee7b161&=&format=webp&width=267&height=153', caption: 'Interface clássica do Snake' },
+                    { src: 'https://images-ext-1.discordapp.net/external/0Nz-gwtdHiqaYpWkwFEtu7owCOmI7tdtUW7FCCuYD6g/https/www.leocelulares.com.br/image/cache/catalog/celulares/NOKIA/1100%25202-500x500-product_popup.jpg?format=webp&width=450&height=450', caption: 'Nokia 1100, resistente e confiável' }
                 ]}
                 onStart={() => setStep('minigameIntro')}
                 onExit={onExit}
